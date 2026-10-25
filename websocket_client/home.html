@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="font-family: sans-serif; padding: 20px;">
+<h2>WebSocket Test</h2>
+<button onclick="ws.send('hi')" style="padding: 10px;">Send 'hi'</button>
+<button onclick="ws.send('bye')" style="padding: 10px;">Send 'bye'</button>
+<div id="messages" style="margin-top: 20px;"></div>
+
+<script>
+    // Automatically connect using the IP address the phone used to load this page
+    const ws = new WebSocket('ws://' + window.location.host);
+
+    ws.onopen = () => {
+    document.getElementById('messages').innerHTML += '<p>✅ Connected to Server!</p>';
+    };
+
+    ws.onmessage = (event) => {
+    // Convert Blob to text if necessary, otherwise just print
+    const msg = event.data instanceof Blob ? "Blob received" : event.data;
+    document.getElementById('messages').innerHTML += '<p>⬇️ Server says: ' + msg + '</p>';
+    };
+
+    ws.onerror = () => {
+    document.getElementById('messages').innerHTML += '<p style="color:red">❌ Connection error</p>';
+    };
+</script>
+</body>
+</html>
