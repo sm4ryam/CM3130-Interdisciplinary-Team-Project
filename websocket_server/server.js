@@ -4,7 +4,6 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from 'url';
 import crypto from "crypto";
-import { json } from 'stream/consumers';
 import { type } from 'os';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -12,6 +11,9 @@ const __dirname = path.dirname(__filename);
 
 const connectedClients = new Map();
 let hasHost = false;
+let readyToJoin = false;
+let playerCountMax = 0;
+let playerCountCurr = 0;
 
 // 1. Create a basic Web Server to serve the HTML page to your phone
 const server = createServer((req, res) => {
@@ -74,7 +76,7 @@ wss.on("connection", (ws) => {
     if (message.type === "HOST") {
 
       if (hasHost) {
-        console.log(`Client ${ws.id} tried to be host, but host already exists.`)
+        console.log(`Client ${ws.id} tried to be host, but host already exists.`);
         const hostConnectedError = JSON.stringify({
           type: "ERROR",
           message: "Cannot have multiple hosts, please join as player"
@@ -93,16 +95,49 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "host-setup"
       }));
+
     } else if (message.type === "JOIN") {
+
+      if(!hasHost) {
+        console.log(`Client ${ws.id} tried to join without a host`);
+        const noHostConnectedError = JSON.stringify({
+          type: "ERROR",
+          message: "Cannot join because there is no host, please host first"
+        });
+        ws.send(noHostConnectedError);
+        return;
+      }
+
+      if(playerCountCurr >= playerCountMax) {
+        console.log(`Client ${ws.id} tried to join full lobby`);
+        const fullLobbyError = JSON.stringify({
+          type: "ERROR",
+          message: "Cannot join because the lobby is full"
+        });
+        ws.send(fullLobbyError);
+        return;
+      }
 
       const client = connectedClients.get(ws.id);
       client.role = "player";
+      playerCountCurr++;
       console.log(`Client ${ws.id} has been assiged role of player`);
 
       ws.send(JSON.stringify({
         type: "SHOW_SCREEN",
         screen: "player-setup"
       }));
+
+    } else if (message.type === "PLAYER_COUNT") {
+      playerCountMax = message.count;
+      readyToJoin = true;
+      console.log(`Host ${ws.id} has choosen max player count: ${message.count}`);
+
+      ws.send(JSON.stringify({
+        type: "SHOW_SCREEN",
+        screen: "waiting-lobby"
+      }));
+
     } else {
       console.log("Unknown message");
     }
