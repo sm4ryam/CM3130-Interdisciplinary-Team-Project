@@ -1,4 +1,4 @@
-import { WebSocketServer } from 'ws';
+import { WebSocketServer, WebSocket } from 'ws';
 import { createServer } from 'http';
 import fs from "fs";
 import path from "path";
@@ -10,10 +10,41 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const connectedClients = new Map();
-let hasHost = false;
+let hostId;
 let readyToJoin = false;
 let playerCountMax = 0;
 let playerCountCurr = 0;
+let playerCountReady = 0;
+
+function sendToAll(messageObject) {
+  const jsonString = JSON.stringify(messageObject);
+
+  wss.clients.forEach(function each(client) {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(jsonString);
+    }
+  })
+}
+
+function sendToAllPlayers(messageObject) {
+  const jsonString = JSON.stringify(messageObject);
+
+  connectedClients.forEach(function each(client) {
+    if (client && client.socket.readyState === WebSocket.OPEN && client.role === "player") {
+      client.socket.send(jsonString);
+    }
+  })
+}
+
+function sendToClient(targetId, messageObject) {
+  const targetClient = connectedClients.get(targetId);
+
+  if (targetClient && targetClient.socket.readyState === WebSocket.OPEN) {
+    targetClient.socket.send(JSON.stringify(messageObject));
+  } else {
+    console.log(`Client ${targetId} is not connected`);
+  }
+}
 
 // 1. Create a basic Web Server to serve the HTML page to your phone
 const server = createServer((req, res) => {
@@ -75,7 +106,7 @@ wss.on("connection", (ws) => {
 
     if (message.type === "HOST") {
 
-      if (hasHost) {
+      if (hostId) {
         console.log(`Client ${ws.id} tried to be host, but host already exists.`);
         const hostConnectedError = JSON.stringify({
           type: "ERROR",
@@ -85,7 +116,7 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      hasHost = true;
+      hostId = ws.id;
 
       const client = connectedClients.get(ws.id);
       client.role = "host";
@@ -98,13 +129,23 @@ wss.on("connection", (ws) => {
 
     } else if (message.type === "JOIN") {
 
-      if(!hasHost) {
+      if (!hostId) {
         console.log(`Client ${ws.id} tried to join without a host`);
         const noHostConnectedError = JSON.stringify({
           type: "ERROR",
           message: "Cannot join because there is no host, please host first"
         });
         ws.send(noHostConnectedError);
+        return;
+      }
+
+      if (!readyToJoin) {
+        console.log(`Client ${ws.id} tried to join before host has chosen player count`);
+        const noPlayerCountError = JSON.stringify({
+          type: "ERROR",
+          message: "Cannot join before host has chosen the player count"
+        })
+        ws.send(noPlayerCountError);
         return;
       }
 
@@ -138,6 +179,34 @@ wss.on("connection", (ws) => {
         screen: "waiting-lobby"
       }));
 
+    } else if (message.type === "NAME_CHOICE") {
+      const client = connectedClients.get(ws.id);
+      client.name = message.name;
+      console.log(`Client ${ws.id} has chosen the name: ${message.name}`);
+
+      sendToAll({
+        type: "PLAYER_JOINED",
+        name: message.name
+      });
+
+      playerCountReady++;
+
+      if (playerCountReady == playerCountMax) {
+        console.log("All players joined, game ready to be started");
+        sendToClient(hostId, {
+          type: "GAME_READY"
+        });
+      }
+    } else if (message.type === "START") {
+      console.log("Initializing game");
+      sendToClient(hostId, {
+        type: "SHOW_SCREEN",
+        screen: "game-board"
+      });
+      sendToAllPlayers({
+        type: "SHOW_SCREEN",
+        screen: "player-hand"
+      });
     } else {
       console.log("Unknown message");
     }

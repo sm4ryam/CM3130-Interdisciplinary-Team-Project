@@ -1,46 +1,4 @@
 <!DOCTYPE html>
-<script>
-    // Automatically connect using the IP address the phone used to load this page
-    const ws = new WebSocket('ws://' + window.location.host);
-
-    ws.onopen = () => {
-    console.log("Connected to server successfully!");
-    };
-
-    ws.onmessage = (event) => {
-
-        let message;
-
-        try {
-            message = JSON.parse(event.data);
-        } catch (error) {
-            console.error("Recieved invalid JSON from server", event.toString());
-        }
-
-        if (message.type === "WELCOME") {
-            document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
-            return;
-        } else if (message.type === "SHOW_SCREEN") {
-            showScreen(message.screen);
-        } else if (message.type === "ERROR") {
-            document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
-        }
-    }
-
-    ws.onerror = () => {
-    document.getElementById('messages').innerHTML += '<p>Connection error</p>';
-    };
-
-    function showScreen(screenId) {
-        document.getElementById("main-menu").style.display = "none";
-        document.getElementById("host-setup").style.display = "none";
-        document.getElementById("player-setup").style.display = "none";
-        document.getElementById("waiting-lobby").style.display = "none";
-
-        document.getElementById(screenId).style.display = "block";
-    }
-</script>
-
 <html>
 <head><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="font-family: sans-serif; padding: 20px;">
@@ -67,11 +25,83 @@
     <h1>You are a player!</h1>
     <label for="username">Please choose a name:</label>
     <input type="text" id="username" name="username" required placeholder="Enter your name here">
+    <button id="save-name">Start</button>
 </div>
 
 <div id="waiting-lobby" style="display: none;">
     <p>Waiting for all players to join</p>
+    <div id="players-joined" style="margin-top: 20px;"></div>
+    <button id="start-game" onclick="ws.send(JSON.stringify({type: 'START'}))" style="display: none;">Start the Game!</button>
 </div>
+
+<div id="game-board" style="display: none;">
+    This is the game board, shown on the host device
+</div>
+
+<div id="player-hand" style="display: none;">
+    This is the player's hand, shown on each player device
+</div>
+
+<script>
+    // Automatically connect using the IP address the phone used to load this page
+    const ws = new WebSocket('ws://' + window.location.host);
+
+    const inputField = document.getElementById("username");
+    const saveBtn = document.getElementById("save-name");
+
+    ws.onopen = () => {
+    console.log("Connected to server successfully!");
+    };
+
+    ws.onmessage = (event) => {
+
+        let message;
+
+        try {
+            message = JSON.parse(event.data);
+        } catch (error) {
+            console.error("Recieved invalid JSON from server", event.toString());
+        }
+
+        if (message.type === "WELCOME") {
+            document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
+            return;
+        } else if (message.type === "SHOW_SCREEN") {
+            showScreen(message.screen);
+        } else if(message.type === "PLAYER_JOINED") {
+            document.getElementById('players-joined').innerHTML += '<p> ' + message.name + ' has joined </p>';
+        } else if (message.type === "GAME_READY") {
+            document.getElementById('start-game').style.display = "inline-block";
+        } else if (message.type === "ERROR") {
+            document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
+        }
+    }
+
+    ws.onerror = () => {
+    document.getElementById('messages').innerHTML += '<p>Connection error</p>';
+    };
+
+    function showScreen(screenId) {
+        document.getElementById("main-menu").style.display = "none";
+        document.getElementById("host-setup").style.display = "none";
+        document.getElementById("player-setup").style.display = "none";
+        document.getElementById("waiting-lobby").style.display = "none";
+        document.getElementById("game-board").style.display = "none";
+        document.getElementById("player-hand").style.display = "none";
+
+        document.getElementById(screenId).style.display = "block";
+    }
+
+    saveBtn.addEventListener("click", function() {
+        const typedString = inputField.value;
+        localStorage.setItem("savedName", typedString);
+        ws.send(JSON.stringify({
+            type: "NAME_CHOICE",
+            name: typedString
+        }));
+        showScreen("waiting-lobby");
+    });
+</script>
 
 </body>
 </html>
