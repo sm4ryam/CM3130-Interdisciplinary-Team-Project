@@ -4,12 +4,12 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from 'url';
 import crypto from "crypto";
-import { type } from 'os';
+import { Player, ActionCards, PotentialCards } from './classes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const connectedClients = new Map();
+const connectedPlayers = new Map();
 let hostId;
 let readyToJoin = false;
 let playerCountMax = 0;
@@ -29,20 +29,29 @@ function sendToAll(messageObject) {
 function sendToAllPlayers(messageObject) {
   const jsonString = JSON.stringify(messageObject);
 
-  connectedClients.forEach(function each(client) {
-    if (client && client.socket.readyState === WebSocket.OPEN && client.role === "player") {
-      client.socket.send(jsonString);
+  connectedPlayers.forEach(function each(player) {
+    if (player && player.socket.readyState === WebSocket.OPEN) {
+      player.socket.send(jsonString);
     }
   })
 }
 
-function sendToClient(targetId, messageObject) {
-  const targetClient = connectedClients.get(targetId);
+function sendToPlayer(targetId, messageObject) {
+  const targetPlayer = connectedPlayers.get(targetId);
 
-  if (targetClient && targetClient.socket.readyState === WebSocket.OPEN) {
-    targetClient.socket.send(JSON.stringify(messageObject));
+  if (targetPlayer && targetPlayer.socket.readyState === WebSocket.OPEN) {
+    targetPlayer.socket.send(JSON.stringify(messageObject));
   } else {
-    console.log(`Client ${targetId} is not connected`);
+    console.log(`Player ${targetId} is not connected`);
+  }
+}
+
+function sendToHost(messageObject) {
+  const hostSocket = Array.from(wss.clients).find(client => client.id = hostId);
+  if (hostSocket && hostSocket.readyState === WebSocket.OPEN) {
+    hostSocket.send(JSON.stringify(messageObject));
+  } else {
+    console.log(`Host ${hostId} is not connected`)
   }
 }
 
@@ -80,11 +89,6 @@ wss.on("connection", (ws) => {
   const clientId = crypto.randomUUID();
   ws.id = clientId;
 
-  connectedClients.set(clientId, {
-    socket: ws,
-    role: "unknown",
-  });
-
   console.log(`New client connected with ID: ${ws.id}`);
   ws.send(JSON.stringify({
     type: "WELCOME",
@@ -118,8 +122,6 @@ wss.on("connection", (ws) => {
 
       hostId = ws.id;
 
-      const client = connectedClients.get(ws.id);
-      client.role = "host";
       console.log(`Client ${ws.id} has been assiged role of host`);
 
       ws.send(JSON.stringify({
@@ -159,8 +161,8 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      const client = connectedClients.get(ws.id);
-      client.role = "player";
+      const player = new Player(playerCountCurr, ws);
+      connectedPlayers.set(ws.id, player);
       playerCountCurr++;
       console.log(`Client ${ws.id} has been assiged role of player`);
 
@@ -180,8 +182,8 @@ wss.on("connection", (ws) => {
       }));
 
     } else if (message.type === "NAME_CHOICE") {
-      const client = connectedClients.get(ws.id);
-      client.name = message.name;
+      const player = connectedPlayers.get(ws.id);
+      player.name = message.name;
       console.log(`Client ${ws.id} has chosen the name: ${message.name}`);
 
       sendToAll({
@@ -193,13 +195,13 @@ wss.on("connection", (ws) => {
 
       if (playerCountReady == playerCountMax) {
         console.log("All players joined, game ready to be started");
-        sendToClient(hostId, {
+        sendToHost({
           type: "GAME_READY"
         });
       }
     } else if (message.type === "START") {
       console.log("Initializing game");
-      sendToClient(hostId, {
+      sendToHost({
         type: "SHOW_SCREEN",
         screen: "game-board"
       });
