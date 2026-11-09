@@ -16,6 +16,10 @@ let playerCountMax = 0;
 let playerCountCurr = 0;
 let playerCountReady = 0;
 
+/**
+ * Send a message object to all connected clients in the form of a JSON object
+ * @param {object} messageObject - The message to be sent
+ */
 function sendToAll(messageObject) {
   const jsonString = JSON.stringify(messageObject);
 
@@ -26,6 +30,10 @@ function sendToAll(messageObject) {
   })
 }
 
+/**
+ * Send a message object to all connecteed players in the form of a JSON object
+ * @param {object} messageObject - The message to be sent
+ */
 function sendToAllPlayers(messageObject) {
   const jsonString = JSON.stringify(messageObject);
 
@@ -36,6 +44,11 @@ function sendToAllPlayers(messageObject) {
   })
 }
 
+/**
+ * Send a message object to a specified player in the form of a JSON object
+ * @param {import('crypto').UUID} targetId - The UUID of the target player
+ * @param {object} messageObject - The message to be sent
+ */
 export function sendToPlayer(targetId, messageObject) {
   const targetPlayer = connectedPlayers.get(targetId);
 
@@ -46,6 +59,10 @@ export function sendToPlayer(targetId, messageObject) {
   }
 }
 
+/**
+ * Send a message object to the connected host client in the form of a JSON object
+ * @param {object} messageObject - The message to be sent
+ */
 function sendToHost(messageObject) {
   const hostSocket = Array.from(wss.clients).find(client => client.id = hostId);
   if (hostSocket && hostSocket.readyState === WebSocket.OPEN) {
@@ -55,6 +72,11 @@ function sendToHost(messageObject) {
   }
 }
 
+/**
+ * Find a connected player using their name
+ * @param {string} playerName - The name of the player that is to be found
+ * @returns {Player} - The player that was being searched
+ */
 export function findPlayerByName(playerName) {
   const player = connectedPlayers.find(player => player.name === playerName);
   return player;

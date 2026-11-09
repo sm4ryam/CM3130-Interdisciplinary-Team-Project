@@ -9,17 +9,39 @@ export function shuffleDeck(deck) {
     return; //TODO: Shuffle the decks
 }
 
+/**
+ * Represents a connected player client
+ * @classdesc Handles actions the player takes in game and actions against the player
+ */
 export class Player {
+    /**
+     * Creates an instance of Player
+     * @param {number} playerNumber - In which position the player joined the game, determines their play order
+     * @param {ws} ws - The client's WebSocket
+     * @param {import("crypto").UUID} id - The UUID of the player
+     */
     constructor(playerNumber, ws, id) {
+        /** @type {string} */
         this.name = "";
+        /** @type {ws} */
         this.socket = ws;
+        /** @type {number} */
         this.playerNumber = playerNumber;
+        /** @type {import("crypto").UUID} */
         this.playerId = id;
+        /** @type {number} */
         this.currentStage = 0
+        /** @type {number} */
         this.currentSpace = gameBoard[0];
+        /** @type {number} */
         this.lives = 3;
+        /** @type {boolean} */
         this.turn = false;
+        /** @type {boolean} */
+        this.skipNextTurn = false;
+        /** @type {(ActionCard)[]} */
         this.actionCards = [];
+        /** @type {(PotentialCard)[]} */
         this.potentialCards = [];
     }
 
@@ -31,14 +53,27 @@ export class Player {
         return this._name;
     }
 
+    /**
+     * WIP: Discards cards from the player's hand
+     * @returns
+     */
     discard(){
         return; //TODO
     }
 
+    /**
+     * WIP: Picks up cards to the player's hand
+     * @returns
+     */
     pickup() {
         return; //TODO
     }
 
+    /**
+     * Move the player forward a specified amount of step, or until they reach the end of a stage
+     * @param {number} numOfMoves - The number of moves forward to move the player
+     * @returns
+     */
     move(numOfMoves) {
         for (i = 0; i < numOfMoves; i++) {
             if (this.currentSpace > 0) {
@@ -48,26 +83,37 @@ export class Player {
         return;
     }
 
+    /**
+     * Ends the player's turn
+     * @returns
+     */
     endTurn() {
         this.turn = false;
         return;
     }
 
     // IMPORTANT: playedCards MUST be array of card objects
+    /**
+     * Plays the cards that the player has selected
+     * @param {(PotentialCard | ActionCard)[]} playedCards - The card(s) the player wants to play
+     * @param {Player | null} opponent - The opponent the player wants to target, if they are choosing to attack another player
+     * @param {Record<Number, string[][]>} ValidStageCombinations - All valid movement card combinations for each stage
+     * @param {Record<Number, string[]>} ValidStagePenalites - All valid penalty cards for each stage
+     * @param {function (UUID, object): null} sendToPlayer - Function to used to send a penalty card to a selected player
+     * @returns {boolean} Returns true if the cards were successfully played, false otherwise
+     */
     playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites, sendToPlayer) {
-        //TODO
         // Code flow:
         // Check if player on last space of current stage, if so check next stage's valid combos
         // Check if valid movement combo, if correct move appropriate steps
         // If not check if valid attack combo, if correct do stuff to opponent
         // If neither alert player they are wrong
-        let nextStage;
         if (this.currentSpace <= 0) {
-            nextStage++;
-        } else {
-            nextStage = this.currentStage;
+            this.currentStage++;
+            this.currentSpace = gameBoard[this.currentStage];
         }
-        const stageCombos = ValidStageCombinations[nextStage];
+
+        const stageCombos = ValidStageCombinations[this.currentStage];
         if (!stageCombos) return false;
 
         const isValidMovement = stageCombos.some(allowedCombo => {
@@ -105,12 +151,22 @@ export class Player {
         return true;
     }
 
-    // Helper function that returns a player's selected opponent Player object
+    /**
+     * Gets the specified opponent
+     * @param {string} opponentName - The name of the chosen opponent
+     * @returns {Player} Returns the chosen player's Player object
+     */
     getOpponent(opponentName) {
         return findPlayerByName(opponentName);
     }
 
-    // Check if penalty can be applied to selected opponent
+    /**
+     * Checks if the an opponent can be affected by the chosen penalty card
+     * @param {Player} opponent - The opponent that the players wants to affect
+     * @param {ActionCard} penaltyCard - The card the players wants to play against an opponent
+     * @param {Record<Number, string[]>} ValidStagePenalites - All valid penalty cards for each stage
+     * @returns {boolean} Returns true if the opponent can be affected by the penalty card, false otherwise
+     */
     checkOpponent(opponent, penaltyCard, ValidStagePenalites) {
         const penalties = ValidStagePenalites[opponent.currentStage];
         const isValidPenalty = penalties.includes(penaltyCard);
@@ -121,29 +177,91 @@ export class Player {
         }
     }
 
-    // If opponent has selected the player, apply the correct penalty
+    /**
+     * Skips the player's next turn
+     * @returns
+     */
+    skip() {
+        this.skipNextTurn = true;
+        return;
+    }
+
+    /**
+     * Moves the player back 1 space, unless player is already in first space of a stage
+     * @returns
+     */
+    back() {
+        const lengthOfCurrentStage = gameBoard[this.currentStage];
+        if (this.currentSpace < lengthOfCurrentStage) {
+            this.currentSpace++;
+        }
+        return;
+    }
+
+    /**
+     * Apply the given penaly to the player, unless the player can use a Strong Stimulus to negate it
+     * @param {ActionCard} penaltyCard - The penalty card affecting the player
+     * @returns {boolean} True if the player was successfully affected, false otherwise
+     */
     applyPenalty(penaltyCard) {
         //Code flow:
         //TODO: Should it ask the player if they want to use a Strong Stimulus or automatically use it???
+        //TODO: Add Strong Stimulus counter feature
         // First check if player is in Hyperpolarization
         // If yes, use Strong Stimulus if possible
         // Otherwise apply either skip or back penalty
-        return; //TODO
+        const effect = penaltyCard.effectName;
+        switch (effect) {
+            case "SKIP":
+                this.skip();
+                return true;
+            case "BACK":
+                this.back();
+                return true;
+            default:
+                return false;
+        }
     }
 }
 
+/**
+ * Represents an action card
+ * @classdesc Stores the different properties of an action card
+ */
 export class ActionCard {
+    /**
+     * Creates an instance of ActionCard
+     * @param {string} cardName - The name of the card
+     * @param {(number)[]} cardStage - Array of numbers representing which stage(s) a card can be used in
+     * @param {string} effectName - The name of the effect that the card has
+     */
     constructor(cardName, cardStage, effectName) {
+        /** @type {string} */
         this.cardName = cardName;
+        /** @type {(number)[]} */
         this.cardStage = cardStage;
+        /** @type {string} */
         this.effectName = effectName;
     }
 }
 
+/**
+ * Represents a potential card
+ * @classdesc Stores the different properties of a potential card
+ */
 export class PotentialCard {
+    /**
+     * Creates an instance of a potential card
+     * @param {string} cardName - The name of the card
+     * @param {(number)[]} cardStage - Array of numbers representing which stage(s) a card can be used in
+     * @param {boolean} joker - True if the card can be used as a joker, false otherwise
+     */
     constructor(cardName, cardStage, joker) {
+        /** @type {string} */
         this.cardName = cardName;
+        /** @type {(number)[]} */
         this.cardStage = cardStage;
+        /** @type {boolean} */
         this.joker = joker;
     }
 }

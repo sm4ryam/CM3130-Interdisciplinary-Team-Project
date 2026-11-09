@@ -1,5 +1,6 @@
 import { ActionCard, PotentialCard } from "./classes.js";
 
+//TODO: Probably remove this
 export const ActionCardEffects = {
     STIMULI: {
         effect: 1
@@ -23,7 +24,11 @@ export const ActionCardEffects = {
     }
 }
 
-// All valid movement combinations for each stage
+
+/**
+ * All valid movement combinations for each stage
+ * @type {Record<number, string[][]>}
+ */
 export const ValidStageCombinations = {
     0: [
         ["weak_stimulus"],
@@ -53,6 +58,10 @@ export const ValidStageCombinations = {
     ]
 }
 
+/**
+ * All valid penalty cards for each stage
+ * @type {Record<number, string[]>}
+ */
 export const ValidStagePenalites = {
     0: [],
     1: ["alcohol"],
@@ -64,6 +73,11 @@ export const ValidStagePenalites = {
     7: []
 };
 
+//TODO: Probably remove array
+/**
+ * Array of all available action cards
+ * @type {(ActionCard)[]}
+ */
 export const ActionCardDefinitions = [
     new ActionCard("weak_stimulus", [0], "STIMULI"),
     new ActionCard("caffeine", [1], "BOOST"),
@@ -77,6 +91,11 @@ export const ActionCardDefinitions = [
     new ActionCard("tetrodotoxin", [1, 2, 3, 4, 5, 6, 7], "KILL")
 ];
 
+//TODO: Probably remove array
+/**
+ * Array of all available potential cards
+ * @type {(PotentialCard)[]}
+ */
 export const PotentialCardDefinitions = [
     new PotentialCard("k_open", [3, 4], false),
     new PotentialCard("k_closed", [2, 5], false),
