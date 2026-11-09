@@ -36,7 +36,7 @@ function sendToAllPlayers(messageObject) {
   })
 }
 
-function sendToPlayer(targetId, messageObject) {
+export function sendToPlayer(targetId, messageObject) {
   const targetPlayer = connectedPlayers.get(targetId);
 
   if (targetPlayer && targetPlayer.socket.readyState === WebSocket.OPEN) {
@@ -53,6 +53,11 @@ function sendToHost(messageObject) {
   } else {
     console.log(`Host ${hostId} is not connected`)
   }
+}
+
+export function findPlayerByName(playerName) {
+  const player = connectedPlayers.find(player => player.name === playerName);
+  return player;
 }
 
 // 1. Create a basic Web Server to serve the HTML page to your phone
@@ -161,7 +166,7 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      const player = new Player(playerCountCurr, ws);
+      const player = new Player(playerCountCurr, ws, ws.id);
       connectedPlayers.set(ws.id, player);
       playerCountCurr++;
       console.log(`Client ${ws.id} has been assiged role of player`);
