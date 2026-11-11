@@ -41,11 +41,14 @@
 <div id="player-hand" style="display: none;">
     <div id="potential-hand"></div>
     <div id="action-hand"></div>
+    <button id="play-cards" onclick="ws.send(JSON.stringify({type: 'PLAY_CARDS', cards: selectedCards}))">Play Selected Cards</button>
+    <button id="discard-cards" onclick="ws.send(JSON.stringify({type: 'DISCARD_CARDS', cards: selectedCards}))">Discard Selected Cards</button>
 </div>
 
 <script>
     // Automatically connect using the IP address the phone used to load this page
     const ws = new WebSocket('ws://' + window.location.host);
+    let selectedCards=[];
 
     const inputField = document.getElementById("username");
     const saveBtn = document.getElementById("save-name");
@@ -64,7 +67,7 @@
     ws.onopen = () => {
     console.log("Connected to server successfully!");
     };
-
+    
     ws.onmessage = (event) => {
 
         let message;
@@ -92,8 +95,10 @@
         } else if (message.type === "ERROR") {
             document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
         }else if (message.type === "HAND_UPDATE"){
-            displayCards(message.potentialCards, "potential-hand"); // Calls the display cards function to display the cards for each type in seperate divs
-            displayCards(message.actionCards, "action-hand");
+
+            displayCards(message.potentialCards, "potential"); // Calls the display cards function to display the cards for each type in seperate divs
+            displayCards(message.actionCards, "action");
+
             function displayCards(cards, containerId) {     // Function to display the player's hand whenever it updates
                 const container = document.getElementById(containerId);
                 container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
@@ -103,11 +108,16 @@
                     cardElement.alt = "Playing card";
                     cardElement.classList.add("card");
 
-                    cardElement.addEventListener("click", () => { 
-                        ws.send(JSON.stringify({
-                        type: "CARD_SELECT",
-                        cardId: card.id
-                        }));
+                    cardElement.addEventListener("click", () => {
+                        const alreadySelected = selectedCards.some(selectedCard => selectedCard.id === card.id);
+                        if (alreadySelected) {
+                            selectedCards = selectedCards.filter(selectedCard => selectedCard.id !== card.id);
+                            cardElement.classList.remove("selected");
+                        } else {
+                            selectedCards.push({id: card.id, type: cardType}); 
+                            cardElement.classList.add("selected");
+                        } 
+
                     });
                     container.appendChild(cardElement); // Append the card to the card type's div
                 });

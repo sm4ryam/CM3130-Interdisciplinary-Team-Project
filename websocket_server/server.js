@@ -246,9 +246,28 @@ wss.on("connection", (ws) => {
         potentialCards: player.potentialCards,
         actionCards: player.actionCards
       });
-
         });
-    } else {
+    }else if (message.type === "PLAY_CARDS") {
+      //handle card play logic here
+    }else if (message.type === "DISCARD_CARDS") {
+      const player = connectedPlayers.get(ws.id);
+      let hand = null
+      for (const card of message.cards) {
+        if (card.type === "potential") {
+          hand = player.potentialCards;
+        } else if (card.type === "action") {
+          hand = player.actionCards;
+        }
+        const cardi = hand.findIndex(c => c.id === card.id);
+        player.discard(cardi, card.type)
+      }
+      player.pickup();
+      sendToPlayer(player.playerId, {
+      type: "HAND_UPDATE",
+      potentialCards: player.potentialCards,
+      actionCards: player.actionCards
+      });
+    }else {
       console.log("Unknown message");
     }
   });
