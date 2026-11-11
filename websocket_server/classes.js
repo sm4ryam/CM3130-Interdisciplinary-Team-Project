@@ -55,10 +55,20 @@ export class Player {
 
     /**
      * WIP: Discards cards from the player's hand
+     * Need to make sure tat code is only run twice per turn for potential cards and once per turn for action cards, set up counter. Card discard only one at a time
+     * @param {number} indexOfCard - The index of the card the player wants to discard
+     * @param {string} cardType - The type of card the player wants to discard - action or potential
      * @returns
      */
-    discard(){
-        return; //TODO
+    discard(indexOfCard, cardType){
+        if (cardType == "potential"){
+            this.potentialCards[indexOfCard] = null;
+        }
+
+        if (cardType == "action"){
+            this.actionCards[indexOfCard] = null;
+        }
+        return;
     }
 
     /**
