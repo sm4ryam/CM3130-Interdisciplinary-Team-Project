@@ -39,7 +39,8 @@
 </div>
 
 <div id="player-hand" style="display: none;">
-    This is the player's hand, shown on each player device
+    <div id="potential-hand"></div>
+    <div id="action-hand"></div>
 </div>
 
 <script>
@@ -48,6 +49,17 @@
 
     const inputField = document.getElementById("username");
     const saveBtn = document.getElementById("save-name");
+
+    function showScreen(screenId) {
+        document.getElementById("main-menu").style.display = "none";
+        document.getElementById("host-setup").style.display = "none";
+        document.getElementById("player-setup").style.display = "none";
+        document.getElementById("waiting-lobby").style.display = "none";
+        document.getElementById("game-board").style.display = "none";
+        document.getElementById("player-hand").style.display = "none";
+
+        document.getElementById(screenId).style.display = "block";
+    }
 
     ws.onopen = () => {
     console.log("Connected to server successfully!");
@@ -68,12 +80,38 @@
             return;
         } else if (message.type === "SHOW_SCREEN") {
             showScreen(message.screen);
+            if (message.screen === "player-hand"){
+                ws.send(JSON.stringify({
+                type: "PLAYER_HAND_READY"
+                }));
+            }
         } else if(message.type === "PLAYER_JOINED") {
             document.getElementById('players-joined').innerHTML += '<p> ' + message.name + ' has joined </p>';
         } else if (message.type === "GAME_READY") {
             document.getElementById('start-game').style.display = "inline-block";
         } else if (message.type === "ERROR") {
             document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
+        }else if (message.type === "HAND_UPDATE"){
+            displayCards(message.potentialCards, "potential-hand"); // Calls the display cards function to display the cards for each type in seperate divs
+            displayCards(message.actionCards, "action-hand");
+            function displayCards(cards, containerId) {     // Function to display the player's hand whenever it updates
+                const container = document.getElementById(containerId);
+                container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
+                cards.forEach(card => {         // For each card, create an image for the card and allow the card to be uniquely identified when selected for either playing or discarding
+                    const cardElement = document.createElement("img");
+                    cardElement.src = card.image;
+                    cardElement.alt = "Playing card";
+                    cardElement.classList.add("card");
+
+                    cardElement.addEventListener("click", () => { 
+                        ws.send(JSON.stringify({
+                        type: "CARD_SELECT",
+                        cardId: card.id
+                        }));
+                    });
+                    container.appendChild(cardElement); // Append the card to the card type's div
+                });
+            }
         }
     }
 
@@ -81,16 +119,7 @@
     document.getElementById('messages').innerHTML += '<p>Connection error</p>';
     };
 
-    function showScreen(screenId) {
-        document.getElementById("main-menu").style.display = "none";
-        document.getElementById("host-setup").style.display = "none";
-        document.getElementById("player-setup").style.display = "none";
-        document.getElementById("waiting-lobby").style.display = "none";
-        document.getElementById("game-board").style.display = "none";
-        document.getElementById("player-hand").style.display = "none";
 
-        document.getElementById(screenId).style.display = "block";
-    }
 
     saveBtn.addEventListener("click", function() {
         const typedString = inputField.value;

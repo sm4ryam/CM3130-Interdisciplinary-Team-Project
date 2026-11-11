@@ -236,6 +236,18 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-hand"
       });
+    } else if (message.type === "PLAYER_HAND_READY") {
+
+      connectedPlayers.forEach(player => {
+      player.pickup();
+
+      sendToPlayer(player.playerId, {
+        type: "HAND_UPDATE",
+        potentialCards: player.potentialCards,
+        actionCards: player.actionCards
+      });
+
+        });
     } else {
       console.log("Unknown message");
     }

@@ -66,7 +66,13 @@ export class Player {
      * @returns
      */
     pickup() {
-        return; //TODO
+        /* Player picks up random cards from each card deck until they have 4 potential cards and 2 action cards. */
+        while (this.potentialCards.length < 4 && potentialCards.length > 0) {
+            this.potentialCards.push(potentialCards.pop());
+        }
+         while (this.actionCards.length < 2 && actionCards.length > 0) {
+            this.actionCards.push(actionCards.pop());
+        }
     }
 
     /**
