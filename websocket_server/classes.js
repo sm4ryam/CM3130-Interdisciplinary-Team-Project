@@ -60,11 +60,11 @@ export class Player {
      */
     discard(indexOfCard, cardType){
         if (cardType == "potential"){
-            this.potentialCards[indexOfCard] = null;
+            this.potentialCards.splice(indexOfCard,1);
         }
 
         if (cardType == "action"){
-            this.actionCards[indexOfCard] = null;
+            this.actionCards.splice(indexOfCard,1);
         }
         return;
     }
@@ -161,7 +161,19 @@ export class Player {
         }
 
         // Code should only reach here if the selected cards were able to be played successfully
-        this.discard(playedCards);
+        
+        for(let i=0;i<playedCards.length;i++){
+            
+            if(playedCards[i] instanceof ActionCard){
+                const index = this.actionCards.indexOf(playedCards[i])
+                this.discard(index, "action");
+                
+            }else if(playedCards[i] instanceof PotentialCard){
+                const index = this.potentialCards.indexOf(playedCards[i])
+                this.discard(index, "potential");
+            }
+        }
+        
         return true;
     }
 
