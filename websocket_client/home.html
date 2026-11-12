@@ -64,10 +64,33 @@
         document.getElementById(screenId).style.display = "block";
     }
 
+    function displayCards(cards, containerId) {     // Function to display the player's hand whenever it updates
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
+        cards.forEach(card => {         // For each card, create an image for the card and allow the card to be uniquely identified when selected for either playing or discarding
+            const cardElement = document.createElement("img");
+            cardElement.src = card.image;
+            cardElement.alt = "Playing card";
+            cardElement.classList.add("card");
+
+            cardElement.addEventListener("click", () => {
+                const alreadySelected = selectedCards.some(selectedCard => selectedCard.id === card.id);
+                if (alreadySelected) {
+                    selectedCards = selectedCards.filter(selectedCard => selectedCard.id !== card.id);
+                    cardElement.classList.remove("selected");
+                } else {
+                    selectedCards.push({id: card.id, type: cardType});
+                    cardElement.classList.add("selected");
+                }
+            });
+            container.appendChild(cardElement); // Append the card to the card type's div
+        });
+    }
+
     ws.onopen = () => {
     console.log("Connected to server successfully!");
     };
-    
+
     ws.onmessage = (event) => {
 
         let message;
@@ -94,34 +117,10 @@
             document.getElementById('start-game').style.display = "inline-block";
         } else if (message.type === "ERROR") {
             document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
-        }else if (message.type === "HAND_UPDATE"){
+        }else if (message.type === "HAND_UPDATE") {
 
             displayCards(message.potentialCards, "potential"); // Calls the display cards function to display the cards for each type in seperate divs
             displayCards(message.actionCards, "action");
-
-            function displayCards(cards, containerId) {     // Function to display the player's hand whenever it updates
-                const container = document.getElementById(containerId);
-                container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
-                cards.forEach(card => {         // For each card, create an image for the card and allow the card to be uniquely identified when selected for either playing or discarding
-                    const cardElement = document.createElement("img");
-                    cardElement.src = card.image;
-                    cardElement.alt = "Playing card";
-                    cardElement.classList.add("card");
-
-                    cardElement.addEventListener("click", () => {
-                        const alreadySelected = selectedCards.some(selectedCard => selectedCard.id === card.id);
-                        if (alreadySelected) {
-                            selectedCards = selectedCards.filter(selectedCard => selectedCard.id !== card.id);
-                            cardElement.classList.remove("selected");
-                        } else {
-                            selectedCards.push({id: card.id, type: cardType}); 
-                            cardElement.classList.add("selected");
-                        } 
-
-                    });
-                    container.appendChild(cardElement); // Append the card to the card type's div
-                });
-            }
         }
     }
 

@@ -1,13 +1,11 @@
-let actionCards = [];
-let potentialCards = [];
+export let actionCards = [];
+export let potentialCards = [];
+export let actionCardsDiscard = [];
+export let potentialCardsDiscard = [];
 
 // Each element represents a stage (from Axon Hillock to Finish)
 // The integer represents how many spaces are in a stage
 const gameBoard = [0, 8, 4, 6, 6, 0, 18, 0];
-
-export function shuffleDeck(deck) {
-    return; //TODO: Shuffle the decks
-}
 
 /**
  * Represents a connected player client
@@ -248,14 +246,11 @@ export class ActionCard {
     /**
      * Creates an instance of ActionCard
      * @param {string} cardName - The name of the card
-     * @param {(number)[]} cardStage - Array of numbers representing which stage(s) a card can be used in
      * @param {string} effectName - The name of the effect that the card has
      */
-    constructor(cardName, cardStage, effectName) {
+    constructor(cardName, effectName) {
         /** @type {string} */
         this.cardName = cardName;
-        /** @type {(number)[]} */
-        this.cardStage = cardStage;
         /** @type {string} */
         this.effectName = effectName;
     }
@@ -269,14 +264,11 @@ export class PotentialCard {
     /**
      * Creates an instance of a potential card
      * @param {string} cardName - The name of the card
-     * @param {(number)[]} cardStage - Array of numbers representing which stage(s) a card can be used in
      * @param {boolean} joker - True if the card can be used as a joker, false otherwise
      */
-    constructor(cardName, cardStage, joker) {
+    constructor(cardName, joker) {
         /** @type {string} */
         this.cardName = cardName;
-        /** @type {(number)[]} */
-        this.cardStage = cardStage;
         /** @type {boolean} */
         this.joker = joker;
     }

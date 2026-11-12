@@ -1,30 +1,5 @@
 import { ActionCard, PotentialCard } from "./classes.js";
 
-//TODO: Probably remove this
-export const ActionCardEffects = {
-    STIMULI: {
-        effect: 1
-    },
-        //TODO: Should strong stimuli be moved to action card?,
-
-    BOOST: {
-        effect: 2
-    },
-
-    BACK: () => {
-        return; //TODO: Let player choose an opponent to move 2 steps backward
-    },
-
-    SKIP: () => {
-        return; //TODO: Let player choose opponent to skip turn
-    },
-
-    KILL: () => {
-        return; //TODO: When player picks this card up, decrement lives counter, discard and pick up new card
-    }
-}
-
-
 /**
  * All valid movement combinations for each stage
  * @type {Record<number, string[][]>}
@@ -73,35 +48,26 @@ export const ValidStagePenalites = {
     7: []
 };
 
-//TODO: Probably remove array
-/**
- * Array of all available action cards
- * @type {(ActionCard)[]}
- */
 export const ActionCardDefinitions = [
-    new ActionCard("weak_stimulus", [0], "STIMULI"),
-    new ActionCard("caffeine", [1], "BOOST"),
-    new ActionCard("alcohol", [1], "BACK"),
-    new ActionCard("large_axon", [6], "BOOST"),
-    new ActionCard("myelinated_axon", [6], "BOOST"),
-    new ActionCard("narrow_axon", [6], "SKIP"),
-    new ActionCard("demyelinated", [6], "SKIP"),
-    new ActionCard("absolute_refractory", [2, 3], "SKIP"),
-    new ActionCard("relative_refractory", [4], "SKIP"),
-    new ActionCard("tetrodotoxin", [1, 2, 3, 4, 5, 6, 7], "KILL")
-];
+    {name: "tetrodotoxin",        effect: "KILL",    count: 6},
+    {name: "caffeine",            effect: "BOOST",   count: 8},
+    {name: "alcohol",             effect: "BACK",    count: 8},
+    {name: "large_axon",          effect: "BOOST",   count: 9},
+    {name: "narrow_axon",         effect: "SKIP",    count: 4},
+    {name: "myelinated_axon",     effect: "BOOST",   count: 9},
+    {name: "demyelinated_axon",   effect: "SKIP",    count: 4},
+    {name: "weak_stimulus",       effect: "STIMULI", count: 6},
+    {name: "absolute_refractory", effect: "SKIP",    count: 4},
+    {name: "relative_refractory", effect: "SKIP",    count: 4},
+]
 
-//TODO: Probably remove array
-/**
- * Array of all available potential cards
- * @type {(PotentialCard)[]}
- */
 export const PotentialCardDefinitions = [
-    new PotentialCard("k_open", [3, 4], false),
-    new PotentialCard("k_closed", [2, 5], false),
-    new PotentialCard("na_open", [1, 2], false),
-    new PotentialCard("na_inactive", [3], false),
-    new PotentialCard("na_closed", [4, 5], false),
-    new PotentialCard("propagation", [6], true),
-    new PotentialCard("strong_stimulus", [0], true)
-];
+    {name: "propagation",     joker: false, count: 24},
+    {name: "strong_stimulus", joker: true,  count: 12},
+    {name: "na_open",         joker: false, count: 18},
+    {name: "na_closed",       joker: false, count: 14},
+    {name: "na_inactive",     joker: false, count: 14},
+    {name: "k_open",          joker: false, count: 26},
+    {name: "k_closed",        joker: false, count: 14},
+
+]

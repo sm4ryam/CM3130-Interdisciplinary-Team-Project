@@ -4,7 +4,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from 'url';
 import crypto from "crypto";
-import { Player, ActionCard, PotentialCard } from './classes.js';
+import { Player, actionCards, potentialCards, actionCardsDiscard, potentialCardsDiscard, ActionCard, PotentialCard } from './classes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -82,6 +82,44 @@ export function findPlayerByName(playerName) {
   return player;
 }
 
+/**
+ * This function uses the Fisher-Yates shuffle algorithm.
+ * Shuffles a copy of the input card deck from an array and stacks it.
+ * @param {[]} deckToShuffle - a card deck array to copy, used to shuffle a new deck
+ * @param {[]} emptyDeck - an empty array to be randomly populated by cards from deckToShuffle
+ *
+ */
+export function shuffle(deckToShuffle, emptyDeck) {
+    const deckCopy = [...deckToShuffle];
+
+    for (i = deckCopy.length; i > 0; i--) {
+        let random_index = (Math.floor(Math.random() * i));
+        emptyDeck.push(deckCopy[random_index]);
+        deckCopy.splice(random_index, 1);
+    }
+}
+
+export function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionCardDeck, PotentialCardDeck) {
+  const startingActionDeck = [];
+  const startingPotentialDeck = [];
+
+  for (i = 0; i < actionCardDefinitions.length; i++) {
+    const actionCardToAdd = actionCardDefinitions[i];
+    for (j = 0; j < actionCardToAdd.count; j++) {
+      startingActionDeck.push(new ActionCard(actionCardToAdd.name, actionCardToAdd.effect));
+    }
+  }
+  shuffle(startingActionDeck, actionCardDeck);
+
+  for (i = 0; i < potentialCardDefinitions.length; i++) {
+    const potentialCardToAdd = potentialCardDefinitions[i];
+    for (j = 0; j < potentialCardToAdd.count; j++) {
+      startingPotentialDeck.push(new PotentialCard(potentialCardToAdd.name, potentialCardToAdd.joker));
+    }
+  }
+  shuffle(startingPotentialDeck, PotentialCardDeck);
+}
+
 // 1. Create a basic Web Server to serve the HTML page to your phone
 const server = createServer((req, res) => {
   let filePath;
@@ -109,7 +147,7 @@ const server = createServer((req, res) => {
     });
 });
 
-// 2. Attach your WebSocket server to the Web Server
+// 2. Attach WebSocket server to the Web Server
 const wss = new WebSocketServer({ server });
 
 wss.on("connection", (ws) => {
