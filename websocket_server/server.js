@@ -5,6 +5,7 @@ import path from "path";
 import { fileURLToPath } from 'url';
 import crypto from "crypto";
 import { Player, actionCards, potentialCards, actionCardsDiscard, potentialCardsDiscard, ActionCard, PotentialCard } from './classes.js';
+import { ActionCardDefinitions, PotentialCardDefinitions } from './card_and_effect_definitions.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,6 +16,8 @@ let readyToJoin = false;
 let playerCountMax = 0;
 let playerCountCurr = 0;
 let playerCountReady = 0;
+
+// *** Functions for sending messages *** //
 
 /**
  * Send a message object to all connected clients in the form of a JSON object
@@ -82,6 +85,10 @@ export function findPlayerByName(playerName) {
   return player;
 }
 
+// *** Functions for sending messages ends here *** //
+
+// *** Gameplay functions *** //
+
 /**
  * This function uses the Fisher-Yates shuffle algorithm.
  * Shuffles a copy of the input card deck from an array and stacks it.
@@ -89,36 +96,58 @@ export function findPlayerByName(playerName) {
  * @param {[]} emptyDeck - an empty array to be randomly populated by cards from deckToShuffle
  *
  */
-export function shuffle(deckToShuffle, emptyDeck) {
+function shuffle(deckToShuffle, emptyDeck) {
     const deckCopy = [...deckToShuffle];
 
-    for (i = deckCopy.length; i > 0; i--) {
+    for (let i = deckCopy.length; i > 0; i--) {
         let random_index = (Math.floor(Math.random() * i));
         emptyDeck.push(deckCopy[random_index]);
         deckCopy.splice(random_index, 1);
     }
 }
 
-export function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionCardDeck, PotentialCardDeck) {
+function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionCardDeck, PotentialCardDeck) {
   const startingActionDeck = [];
   const startingPotentialDeck = [];
 
-  for (i = 0; i < actionCardDefinitions.length; i++) {
+  for (let i = 0; i < actionCardDefinitions.length; i++) {
     const actionCardToAdd = actionCardDefinitions[i];
-    for (j = 0; j < actionCardToAdd.count; j++) {
+    for (let j = 0; j < actionCardToAdd.count; j++) {
       startingActionDeck.push(new ActionCard(actionCardToAdd.name, actionCardToAdd.effect));
     }
   }
   shuffle(startingActionDeck, actionCardDeck);
 
-  for (i = 0; i < potentialCardDefinitions.length; i++) {
+  for (let i = 0; i < potentialCardDefinitions.length; i++) {
     const potentialCardToAdd = potentialCardDefinitions[i];
-    for (j = 0; j < potentialCardToAdd.count; j++) {
+    for (let j = 0; j < potentialCardToAdd.count; j++) {
       startingPotentialDeck.push(new PotentialCard(potentialCardToAdd.name, potentialCardToAdd.joker));
     }
   }
   shuffle(startingPotentialDeck, PotentialCardDeck);
 }
+
+function pickNextPlayer(currentPlayer) {
+  const iterator = connectedPlayers.iterator();
+  for (const[key] of iterator) {
+    if (key === currentPlayer.playerId) {
+      const next = iterator.next();
+      return next.done ? connectedPlayers.entries().next().value : next.value;
+    }
+  }
+  return undefined;
+}
+
+function startGame() {
+  createNewDecks(ActionCardDefinitions, PotentialCardDefinitions, actionCards, potentialCards);
+  const firstPlayer = connectedPlayers.values().next().value;
+  firstPlayer.turn = true;
+  sendToPlayer(firstPlayer.playerId, {
+    type: "PLAYERS_TURN"
+  });
+}
+
+// *** Gameplay functions end here *** //
 
 // 1. Create a basic Web Server to serve the HTML page to your phone
 const server = createServer((req, res) => {
@@ -274,6 +303,7 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-hand"
       });
+      startGame();
     } else if (message.type === "PLAYER_HAND_READY") {
 
       connectedPlayers.forEach(player => {
@@ -317,6 +347,11 @@ server.listen(8080, '0.0.0.0', () => {
   console.log("Open this URL on your phone's browser: http://10.130.9.12:8080");
 });
 
+//TODO: Messages that still need to be sent
+// When player ends turn, player client send END_TURN to server
+// Player picks up new cards until hand is full
+// Server changes active players
+// Server sends TURN_ENDED to previously active player
 
 /* ws.on("message", (message) => {
     // Convert Buffer to string

@@ -101,6 +101,8 @@
             console.error("Recieved invalid JSON from server", event.toString());
         }
 
+        console.log("Received: " + message.type);
+
         if (message.type === "WELCOME") {
             document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
             return;
@@ -115,12 +117,14 @@
             document.getElementById('players-joined').innerHTML += '<p> ' + message.name + ' has joined </p>';
         } else if (message.type === "GAME_READY") {
             document.getElementById('start-game').style.display = "inline-block";
+        } else if (message.type === "HAND_UPDATE") {
+
+            displayCards(message.potentialCards, "potential-hand"); // Calls the display cards function to display the cards for each type in seperate divs
+            displayCards(message.actionCards, "action-hand");
+        } else if (message.type === "PLAYERS_TURN") {
+            //TODO active buttons on player's screen so they can play
         } else if (message.type === "ERROR") {
             document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
-        }else if (message.type === "HAND_UPDATE") {
-
-            displayCards(message.potentialCards, "potential"); // Calls the display cards function to display the cards for each type in seperate divs
-            displayCards(message.actionCards, "action");
         }
     }
 
