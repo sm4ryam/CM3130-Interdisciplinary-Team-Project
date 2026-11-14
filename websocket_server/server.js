@@ -5,7 +5,8 @@ import path from "path";
 import { fileURLToPath } from 'url';
 import crypto from "crypto";
 import { Player, actionCards, potentialCards, actionCardsDiscard, potentialCardsDiscard, ActionCard, PotentialCard } from './classes.js';
-import { ActionCardDefinitions, PotentialCardDefinitions } from './card_and_effect_definitions.js';
+import { ActionCardDefinitions, PotentialCardDefinitions, ValidStageCombinations, ValidStagePenalites } from './card_and_effect_definitions.js';
+import { type } from 'os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -129,13 +130,28 @@ function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionC
 
 function pickNextPlayer(currentPlayer) {
   const iterator = connectedPlayers.iterator();
+  let nextPlayer;
   for (const[key] of iterator) {
     if (key === currentPlayer.playerId) {
       const next = iterator.next();
-      return next.done ? connectedPlayers.entries().next().value : next.value;
+      nextPlayer = next.done ? connectedPlayers.entries().next().value : next.value;
+      break;
     }
   }
-  return undefined;
+
+  if (nextPlayer.skipNextTurn) {
+    sendToHost({ type: "TURN_SKIPPED" });
+    sendToPlayer(nextPlayer.playerId, {
+      type: "TURN_SKIPPED"
+    });
+    nextPlayer.skipNextTurn = false;
+    pickNextPlayer(nextPlayer);
+  } else {
+    nextPlayer.turn = true;
+    sendToPlayer(nextPlayer.playerId, {
+      type: "PLAYERS_TURN"
+    });
+  }
 }
 
 function startGame() {
@@ -149,7 +165,7 @@ function startGame() {
 
 // *** Gameplay functions end here *** //
 
-// 1. Create a basic Web Server to serve the HTML page to your phone
+// 1. Create a basic Web Server to serve the HTML page to clientr
 const server = createServer((req, res) => {
   let filePath;
 
@@ -315,9 +331,18 @@ wss.on("connection", (ws) => {
         actionCards: player.actionCards
       });
         });
-    }else if (message.type === "PLAY_CARDS") {
-      //handle card play logic here
-    }else if (message.type === "DISCARD_CARDS") {
+    } else if (message.type === "PLAY_CARDS") {
+      const player = connectedPlayers.get(ws.id);
+      const sucessfullyPlayed = player.playCards(message.cards, message.opponent, ValidStageCombinations, ValidStagePenalites);
+      if (sucessfullyPlayed) {
+        sendToPlayer(player.playerId, {
+          type: "CARDS_PLAYED"});
+      } else {
+        sendToPlayer(player.playerId, {
+          type: "FAILED_TO_PLAY"
+        });
+      }
+    } else if (message.type === "DISCARD_CARDS") {
       const player = connectedPlayers.get(ws.id);
       let hand = null
       for (const card of message.cards) {
@@ -335,7 +360,20 @@ wss.on("connection", (ws) => {
       potentialCards: player.potentialCards,
       actionCards: player.actionCards
       });
-    }else {
+    } else if (message.type === "PLAYER_ENDS_TURN") {
+      const player = connectedPlayers.get(ws.id);
+      player.pickup();
+      sendToPlayer(player.playerId, {
+        type: "HAND_UPDATE",
+        potentialCards: player.potentialCards,
+        actionCards: player.actionCards
+      });
+      sendToPlayer(player.playerId, {
+        type: "END_TURN"
+      });
+      player.turn = false;
+      pickNextPlayer(player);
+    } else {
       console.log("Unknown message");
     }
   });

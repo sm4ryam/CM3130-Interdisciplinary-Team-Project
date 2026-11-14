@@ -146,6 +146,11 @@ export class Player {
                 this.move(1);
             }
         } else if (playedCards.length === 1 && playedCards[0] instanceof ActionCard) {
+            //TODO: Rewrite penalty logic
+            // Penalty is applied server side
+            // Do NOT use ws.send to send penalty
+            // Send PENALTY to affected player and host ONLY to tell them what happened
+            // so that the board can be updated accordingly
             const chosenOpponent = this.getOpponent(opponent);
             const penaltyCard = playedCards[0];
             if (this.checkOpponent(chosenOpponent, penaltyCard, ValidStagePenalites)) {
@@ -161,19 +166,19 @@ export class Player {
         }
 
         // Code should only reach here if the selected cards were able to be played successfully
-        
+
         for(let i=0;i<playedCards.length;i++){
-            
+
             if(playedCards[i] instanceof ActionCard){
                 const index = this.actionCards.indexOf(playedCards[i])
                 this.discard(index, "action");
-                
+
             }else if(playedCards[i] instanceof PotentialCard){
                 const index = this.potentialCards.indexOf(playedCards[i])
                 this.discard(index, "potential");
             }
         }
-        
+
         return true;
     }
 
