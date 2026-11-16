@@ -1,4 +1,4 @@
-import { ActionCard, PotentialCard } from "../websocket_server/classes";
+import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
 
 //TODO: Message types that still need to be implemented
 // 1. "DAMAGE" - sent from server to a player and host to tell that that player has lost 1 life
@@ -92,10 +92,35 @@ import { ActionCard, PotentialCard } from "../websocket_server/classes";
 //TODO: Make it send to affected player and host, it only shows how to update board
 // Does NOT: apply penalty
 /**
- * Sent to opponent that active player chooses to tell them to apply the given penalty
+ * Sent to opponent that active player chooses to tell them which penalty they have been given
  * @typedef {Object} PenaltyMsg
  * @property {"PENALTY"} type
  * @property {string} effect - The name of the effect
+ */
+
+//TODO: Implement in front end, so that host can update the board accordingly
+/**
+ * Sent to host so that it can display the newly applied penalty
+ * @typedef {Object} DisplayPenaltyMsg
+ * @property {"DISPLAY_PENALTY"} type
+ * @property {Player} player - The player that has been given the penalty
+ * @property {string} effect - The name of the effect
+ */
+
+//TODO: Implement in front end to show the player losing a life
+/**
+ * Sent to a player and host to tell them that the player has picked up a toxin card and lost 1 life
+ * @typedef {Object} DamageMsg
+ * @property {"DAMAGE"} type
+ * @property {Player} player - The damaged player
+ */
+
+//TODO: Implement in front end to show the player has lost all lives
+/**
+ * Sent to a player and host to tell them that the player has lost all of their lives
+ * @typedef {Object} KillMsg
+ * @property {"KILL"} type
+ * @property {Player} player - The player that has died
  */
 
 // *** Messages sent from a player *** //

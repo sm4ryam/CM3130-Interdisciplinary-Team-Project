@@ -1,3 +1,5 @@
+import { type } from "os";
+
 export let actionCards = [];
 export let potentialCards = [];
 export let actionCardsDiscard = [];
@@ -17,8 +19,10 @@ export class Player {
      * @param {number} playerNumber - In which position the player joined the game, determines their play order
      * @param {ws} ws - The client's WebSocket
      * @param {import("crypto").UUID} id - The UUID of the player
+     * @param {function (UUID, Object): null} sendToPlayer - The function used to send to a player
+     * @param {function (Object): null} sendToHost - The function used to send to the host
      */
-    constructor(playerNumber, ws, id) {
+    constructor(playerNumber, ws, id, sendToPlayer, sendToHost) {
         /** @type {string} */
         this.name = "";
         /** @type {ws} */
@@ -41,6 +45,10 @@ export class Player {
         this.actionCards = [];
         /** @type {(PotentialCard)[]} */
         this.potentialCards = [];
+        /** @type {function (UUID, Object): null} */
+        this.sendToPlayer = sendToPlayer;
+        /** @type {function (Object): null} */
+        this.sendToHost = sendToHost;
     }
 
     set name(name) {
@@ -52,7 +60,7 @@ export class Player {
     }
 
     /**
-     * WIP: Discards cards from the player's hand
+     * WIP: Discards cards from the player's hand and addes them to discard pile
      * Need to make sure tat code is only run twice per turn for potential cards and once per turn for action cards, set up counter. Card discard only one at a time
      * @param {number} indexOfCard - The index of the card the player wants to discard
      * @param {string} cardType - The type of card the player wants to discard - action or potential
@@ -60,26 +68,41 @@ export class Player {
      */
     discard(indexOfCard, cardType){
         if (cardType == "potential"){
-            this.potentialCards.splice(indexOfCard,1);
+            const discardedCard = this.potentialCards.splice(indexOfCard,1);
+            potentialCardsDiscard.push(discardedCard);
         }
 
         if (cardType == "action"){
-            this.actionCards.splice(indexOfCard,1);
+            const discardedCard = this.actionCards.splice(indexOfCard,1);
+            actionCardsDiscard.push(discardedCard);
         }
         return;
     }
 
     /**
-     * WIP: Picks up cards to the player's hand
+     * WIP: Picks up cards to the player's hand and reshuffles the decks if they are empty
+     * @param {function ([], []): null} shuffle - The function for shuffling the decks
      * @returns
      */
-    pickup() {
+    pickup(shuffle) {
         /* Player picks up random cards from each card deck until they have 4 potential cards and 2 action cards. */
-        while (this.potentialCards.length < 4 && potentialCards.length > 0) {
+        while (this.potentialCards.length < 4) {
+            if (potentialCards.length <= 0) {
+                shuffle(potentialCardsDiscard, potentialCards);
+            }
             this.potentialCards.push(potentialCards.pop());
         }
-         while (this.actionCards.length < 2 && actionCards.length > 0) {
-            this.actionCards.push(actionCards.pop());
+        while (this.actionCards.length < 2) {
+            if (actionCards.length <= 0) {
+                shuffle(actionCardsDiscard, actionCards);
+            }
+            const actionCard = actionCards.pop();
+            if (actionCard.effect === "KILL") {
+                this.applyToxin();
+                //TODO: Are toxins added to discard or removed from game after use???
+            } else {
+                this.actionCards.push(actionCard);
+            }
         }
     }
 
@@ -113,10 +136,9 @@ export class Player {
      * @param {Player | null} opponent - The opponent the player wants to target, if they are choosing to attack another player
      * @param {Record<Number, string[][]>} ValidStageCombinations - All valid movement card combinations for each stage
      * @param {Record<Number, string[]>} ValidStagePenalites - All valid penalty cards for each stage
-     * @param {function (UUID, object): null} sendToPlayer - Function to used to send a penalty card to a selected player
      * @returns {boolean} Returns true if the cards were successfully played, false otherwise
      */
-    playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites, sendToPlayer) {
+    playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites) {
         // Code flow:
         // Check if player on last space of current stage, if so check next stage's valid combos
         // Check if valid movement combo, if correct move appropriate steps
@@ -146,18 +168,19 @@ export class Player {
                 this.move(1);
             }
         } else if (playedCards.length === 1 && playedCards[0] instanceof ActionCard) {
-            //TODO: Rewrite penalty logic
-            // Penalty is applied server side
-            // Do NOT use ws.send to send penalty
-            // Send PENALTY to affected player and host ONLY to tell them what happened
-            // so that the board can be updated accordingly
             const chosenOpponent = this.getOpponent(opponent);
             const penaltyCard = playedCards[0];
             if (this.checkOpponent(chosenOpponent, penaltyCard, ValidStagePenalites)) {
-                sendToPlayer(chosenOpponent.id, {
+                this.sendToPlayer(chosenOpponent.id, {
                     type: "PENALTY",
                     effect: penaltyCard.effectName
                 });
+                this.sendToHost({
+                    type: "DISPLAY_PENALTY",
+                    player: chosenOpponent,
+                    effect: penaltyCard.effectName
+                });
+                chosenOpponent.applyPenalty(penaltyCard);
             } else {
                 return false;
             }
@@ -251,6 +274,29 @@ export class Player {
                 return true;
             default:
                 return false;
+        }
+    }
+
+    applyToxin() {
+        this.lives--;
+        if (this.lives <= 0) {
+            this.sendToPlayer(this.playerId, {
+                type: "KILL",
+                player: this
+            });
+            this.sendToHost({
+                type: "KILL",
+                player: this
+            });
+        } else {
+            this.sendToPlayer(this.playerId, {
+                type: "DAMAGE",
+                player: this
+            });
+            this.sendToHost({
+                type: "DAMAGE",
+                player: this
+            });
         }
     }
 }
