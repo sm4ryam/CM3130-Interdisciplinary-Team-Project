@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>You're Getting on My Nerves!</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body style="font-family: sans-serif;" >
@@ -19,7 +19,7 @@
             </div>
             <div class="mt-auto w-[80%] max-w-[500px] flex flex-col items-center pb-5">
                 <button class="py-[15px] bg-blue-500 w-full">View the rules!</button> <!-- TO DO (Add click event to view rules) host-setup-->
-                <div id="messages"></div>
+                <div id="messages" class="text-center"></div>
             </div>
             
         </div>
@@ -31,7 +31,7 @@
                 <div><h2 class="text-2xl text-center">You are the host!</h2></div>
             </div>
             <div class="my-auto flex flex-col items-center gap-5">
-                <div><p>Choose how many players (2-4)</p></div>
+                <div><p class="text-center">Choose how many players (2-4)</p></div>
                 <div class="grid sm:grid-cols-5  gap-10 ">
                     <button onclick="ws.send(JSON.stringify({type: 'PLAYER_COUNT', count: 0}))" class="py-[15px] bg-blue-500" >0 Player (for testing)</button>
                     <button onclick="ws.send(JSON.stringify({type: 'PLAYER_COUNT', count: 1}))" class="py-[15px] bg-blue-500">1 Player (for testing)</button>
@@ -64,13 +64,38 @@
     <div id="game-board" style="display: none;">
         This is the game board, shown on the host device
     </div>
+    <section id="player-hand" style="display: none;">
+        <div class=" flex flex-col items-center min-h-screen" >
+            <div class="w-full flex flex-col items-center">
+                <div class="flex flex-row justify-between w-full p-2">
+                    <h1 class="text-xl">PLAYER _</h1> <!--PLAYER NUMBER GOES HERE-->
+                    <div class="text-xl">?</div>
+                </div>
+                <h2 class="text-1xl py-2 text-center">PLEASE CHOOSE A CARD</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 sm:gap-10 gap-5 w-[min(70%,28dvh)] sm:w-[min(100%,65dvh)]  border-2 border-indigo-600">
+                <div id="potential-hand" class="grid grid-cols-2 sm:gap-10 gap-5 sm:col-span-2">
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                </div>
+                <div id="action-hand" class="grid grid-cols-2 sm:grid-cols-1 gap-5 sm:gap-10 sm:col-span-1 ">
+                    <div class="bg-blue-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                    <div class="bg-blue-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                </div>
+            </div>
+            <div class="flex flex-col w-full px-5 items-center ">
+                <h3 class="text-center">PLAY OR DISCARD THESE CARDS?</h3>
+                <div class="flex flex-row  gap-5">
+                    <button id="play-cards" class="bg-green-500" onclick="ws.send(JSON.stringify({type: 'PLAY_CARDS', cards: selectedCards}))">Play Selected Cards</button>
+                    <button id="discard-cards" class="bg-green-500 py-2 px-1" onclick="ws.send(JSON.stringify({type: 'DISCARD_CARDS', cards: selectedCards}))">Discard Selected Cards</button>
+                </div>
 
-    <div id="player-hand" style="display: none;">
-        <div id="potential-hand"></div>
-        <div id="action-hand"></div>
-        <button id="play-cards" onclick="ws.send(JSON.stringify({type: 'PLAY_CARDS', cards: selectedCards}))">Play Selected Cards</button>
-        <button id="discard-cards" onclick="ws.send(JSON.stringify({type: 'DISCARD_CARDS', cards: selectedCards}))">Discard Selected Cards</button>
-    </div>
+            </div>
+        </div>
+
+    </section>
 
 
 
@@ -99,7 +124,7 @@
             document.getElementById(screenId).style.display = "block";
         }
 
-        function displayCards(cards, containerId) {     // Function to display the player's hand whenever it updates
+        function displayCards(cards, containerId, cardType) {     // Function to display the player's hand whenever it updates
             const container = document.getElementById(containerId);
             container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
             cards.forEach(card => {         // For each card, create an image for the card and allow the card to be uniquely identified when selected for either playing or discarding
@@ -154,8 +179,8 @@
             document.getElementById('start-game').style.display = "inline-block";
             } else if (message.type === "HAND_UPDATE") {
 
-                displayCards(message.potentialCards, "potential-hand"); // Calls the display cards function to display the cards for each type in seperate divs
-                displayCards(message.actionCards, "action-hand");
+                displayCards(message.potentialCards, "potential-hand", "potential"); // Calls the display cards function to display the cards for each type in seperate divs
+                displayCards(message.actionCards, "action-hand", "action");
             } else if (message.type === "PLAYERS_TURN") {
                 //TODO active buttons on player's screen so they can play
             } else if (message.type === "ERROR") {
