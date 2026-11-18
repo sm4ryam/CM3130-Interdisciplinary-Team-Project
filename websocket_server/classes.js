@@ -136,9 +136,10 @@ export class Player {
      * @param {Player | null} opponent - The opponent the player wants to target, if they are choosing to attack another player
      * @param {Record<Number, string[][]>} ValidStageCombinations - All valid movement card combinations for each stage
      * @param {Record<Number, string[]>} ValidStagePenalites - All valid penalty cards for each stage
+     * @param {PotentialCard|null} jokerSelection- The card the player wants the joker to be
      * @returns {boolean} Returns true if the cards were successfully played, false otherwise
      */
-    playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites) {
+    playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites,jokerSelection, ) {
         // Code flow:
         // Check if player on last space of current stage, if so check next stage's valid combos
         // Check if valid movement combo, if correct move appropriate steps
@@ -152,10 +153,30 @@ export class Player {
         const stageCombos = ValidStageCombinations[this.currentStage];
         if (!stageCombos) return false;
 
+        let jokerIndex = -1;
+
+        //Changes joker card to selected potential card
+        if (jokerSelection){
+            for(let i=0;i<playedCards.length;i++){
+
+            if(playedCards[i].joker ){
+                
+                //Discards joker
+                this.discard(i,"potential");
+
+                //Changes the joker card to players selection
+                playedCards[i] = jokerSelection;
+                jokerIndex = i;
+            }
+            
+        }
+        }
+
         const isValidMovement = stageCombos.some(allowedCombo => {
             if (allowedCombo.length !== playedCards.length) return false;
             return allowedCombo.every(card => playedCards.includes(card));
         });
+
 
         if (isValidMovement) {
             const actionCard = playedCards.find(card => card instanceof ActionCard);
@@ -197,8 +218,11 @@ export class Player {
                 this.discard(index, "action");
 
             }else if(playedCards[i] instanceof PotentialCard){
-                const index = this.potentialCards.indexOf(playedCards[i])
-                this.discard(index, "potential");
+                if (i !== jokerIndex){
+                    const index = this.potentialCards.indexOf(playedCards[i])
+                    this.discard(index, "potential");
+                }
+                    
             }
         }
 
@@ -299,6 +323,8 @@ export class Player {
             });
         }
     }
+
+    
 }
 
 /**

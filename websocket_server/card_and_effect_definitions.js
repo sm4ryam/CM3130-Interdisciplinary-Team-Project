@@ -62,7 +62,7 @@ export const ActionCardDefinitions = [
 ]
 
 export const PotentialCardDefinitions = [
-    {name: "propagation",     joker: false, count: 24},
+    {name: "propagation",     joker: true, count: 24},
     {name: "strong_stimulus", joker: true,  count: 12},
     {name: "na_open",         joker: false, count: 18},
     {name: "na_closed",       joker: false, count: 14},
