@@ -121,6 +121,21 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @property {Player} player - The player that has died
  */
 
+//TODO: Implement on client side so that the game ends and the winner is announced
+/**
+ * Sent to all connected clients to notify that the game is over and which player won
+ * @typedef {Object} GameEndMsg
+ * @property {"GAME_END"} type
+ * @property {Player} winner - The player that won the game
+ */
+
+//TODO: Implement in client side to let player choose if they want to use strong stimulus or not
+/**
+ * Sent to player in Hyperpolarization that is going to be affected by a skip asking if they want to use strong stimulus to counter
+ * @typedef {Object} QueryStrongStimulusMsg
+ * @property {"QUERY_STRONG_STIMULUS"} type
+ */
+
 // *** Messages sent from a player *** //
 
 /**
@@ -163,12 +178,12 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @property {"PLAYER_ENDS_TURN"} type
  */
 
-//TODO: Implement on client side so that the game ends and the winner is announced
+//TODO: Implement on client side so that player's choice can be sent back to server
 /**
- * Sent to all connected clients to notify that the game is over and which player won
- * @typedef {Object} GameEndMsg
- * @property {"GAME_END"} type
- * @property {Player} winner - The player that won the game
+ * Sent to server to tell it if the player chooses to use strong stimulus or not to counteract skip
+ * @typedef {Object} PlayerStrongStimulusChoiceMsg
+ * @property {"PLAYER_STRONG_STIMULUS_CHOICE"} type
+ * @property {Boolean} choice - True if player wants to use strong stimulus, false otherwise
  */
 
 // *** Messages sent from the host *** //
