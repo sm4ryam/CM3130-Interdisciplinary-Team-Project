@@ -7,7 +7,7 @@ export let potentialCardsDiscard = [];
 
 // Each element represents a stage (from Axon Hillock to Finish)
 // The integer represents how many spaces are in a stage
-const gameBoard = [0, 8, 4, 6, 6, 0, 18, 0];
+const gameBoard = [0, 8, 4, 6, 6, 0, 19];
 
 /**
  * Represents a connected player client
@@ -21,8 +21,9 @@ export class Player {
      * @param {import("crypto").UUID} id - The UUID of the player
      * @param {function (UUID, Object): null} sendToPlayer - The function used to send to a player
      * @param {function (Object): null} sendToHost - The function used to send to the host
+     * @param {function (Object): null} sendToAll - The function used to send to all connected clients
      */
-    constructor(playerNumber, ws, id, sendToPlayer, sendToHost) {
+    constructor(playerNumber, ws, id, sendToPlayer, sendToHost, sendToAll) {
         /** @type {string} */
         this.name = "";
         /** @type {ws} */
@@ -49,6 +50,8 @@ export class Player {
         this.sendToPlayer = sendToPlayer;
         /** @type {function (Object): null} */
         this.sendToHost = sendToHost;
+        /** @type {function (Object): null} */
+        this.sendToAll = sendToAll;
     }
 
     set name(name) {
@@ -106,8 +109,16 @@ export class Player {
         }
     }
 
+    playerWon() {
+        if (this.currentSpace <= 0) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     /**
-     * Move the player forward a specified amount of step, or until they reach the end of a stage
+     * Move the player forward a specified amount of step, or until they reach the end of a stage, or they win the game
      * @param {number} numOfMoves - The number of moves forward to move the player
      * @returns
      */
@@ -115,6 +126,13 @@ export class Player {
         for (i = 0; i < numOfMoves; i++) {
             if (this.currentSpace > 0) {
                 this.currentSpace--;
+                if (this.currentStage === 6 && this.playerWon()) {
+                    this.sendToAll({
+                        type: "GAME_END",
+                        winner: this
+                    });
+                    return;
+                }
             }
         }
         return;
@@ -160,7 +178,7 @@ export class Player {
             for(let i=0;i<playedCards.length;i++){
 
             if(playedCards[i].joker ){
-                
+
                 //Discards joker
                 this.discard(i,"potential");
 
@@ -168,7 +186,7 @@ export class Player {
                 playedCards[i] = jokerSelection;
                 jokerIndex = i;
             }
-            
+
         }
         }
 
@@ -222,7 +240,7 @@ export class Player {
                     const index = this.potentialCards.indexOf(playedCards[i])
                     this.discard(index, "potential");
                 }
-                    
+
             }
         }
 
@@ -324,7 +342,7 @@ export class Player {
         }
     }
 
-    
+
 }
 
 /**

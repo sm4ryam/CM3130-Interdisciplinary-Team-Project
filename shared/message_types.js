@@ -1,11 +1,9 @@
 import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
 
 //TODO: Message types that still need to be implemented
-// 1. "DAMAGE" - sent from server to a player and host to tell that that player has lost 1 life
-// 2. "KILL" - sent from server to a player and host to tell that that player has lost all lives
 // 3. "WIN" - sent from server to a player and host to tell which player has won
 // 4. "LOSE" - sent from server to all losing players to tell them that they lost
-// 5.
+// 5. "GAME_END" sent to all clients to notify that the game is over and which player won
 
 // *** Messages sent from the server *** //
 
@@ -163,6 +161,14 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * Sent to server to tell it the player wants to end their turn
  * @typedef {Object} PlayerEndsTurnMsg
  * @property {"PLAYER_ENDS_TURN"} type
+ */
+
+//TODO: Implement on client side so that the game ends and the winner is announced
+/**
+ * Sent to all connected clients to notify that the game is over and which player won
+ * @typedef {Object} GameEndMsg
+ * @property {"GAME_END"} type
+ * @property {Player} winner - The player that won the game
  */
 
 // *** Messages sent from the host *** //

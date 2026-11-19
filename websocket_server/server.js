@@ -139,7 +139,9 @@ function pickNextPlayer(currentPlayer) {
     }
   }
 
-  if (nextPlayer.skipNextTurn) {
+  if (nextPlayer.lives <= 0) {
+    pickNextPlayer(nextPlayer);
+  } else if (nextPlayer.skipNextTurn) {
     sendToHost({ type: "TURN_SKIPPED" });
     sendToPlayer(nextPlayer.playerId, {
       type: "TURN_SKIPPED"
@@ -271,7 +273,7 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      const player = new Player(playerCountCurr, ws, ws.id);
+      const player = new Player(playerCountCurr, ws, ws.id, sendToPlayer, sendToHost, sendToAll);
       connectedPlayers.set(ws.id, player);
       playerCountCurr++;
       console.log(`Client ${ws.id} has been assiged role of player`);
@@ -323,7 +325,7 @@ wss.on("connection", (ws) => {
     } else if (message.type === "PLAYER_HAND_READY") {
 
       connectedPlayers.forEach(player => {
-      player.pickup();
+      player.pickup(shuffle);
 
       sendToPlayer(player.playerId, {
         type: "HAND_UPDATE",
@@ -342,6 +344,12 @@ wss.on("connection", (ws) => {
           type: "FAILED_TO_PLAY"
         });
       }
+      if (player.turn === false) {
+        sendToPlayer(player.playerId, {
+          type: "END_TURN"
+        });
+        pickNextPlayer(player);
+      }
     } else if (message.type === "DISCARD_CARDS") {
       const player = connectedPlayers.get(ws.id);
       let hand = null
@@ -354,15 +362,20 @@ wss.on("connection", (ws) => {
         const cardi = hand.findIndex(c => c.id === card.id);
         player.discard(cardi, card.type)
       }
-      player.pickup();
+      player.pickup(shuffle);
       sendToPlayer(player.playerId, {
       type: "HAND_UPDATE",
       potentialCards: player.potentialCards,
       actionCards: player.actionCards
       });
+      sendToPlayer(player.playerId, {
+        type: "END_TURN"
+      });
+      player.endTurn();
+      pickNextPlayer(player);
     } else if (message.type === "PLAYER_ENDS_TURN") {
       const player = connectedPlayers.get(ws.id);
-      player.pickup();
+      player.pickup(shuffle);
       sendToPlayer(player.playerId, {
         type: "HAND_UPDATE",
         potentialCards: player.potentialCards,
@@ -371,7 +384,7 @@ wss.on("connection", (ws) => {
       sendToPlayer(player.playerId, {
         type: "END_TURN"
       });
-      player.turn = false;
+      player.endTurn();
       pickNextPlayer(player);
     } else {
       console.log("Unknown message");
