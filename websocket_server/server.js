@@ -386,6 +386,10 @@ wss.on("connection", (ws) => {
       });
       player.endTurn();
       pickNextPlayer(player);
+    } else if (message.type === "PLAYER_STRONG_STIMULUS_CHOICE") {
+      const player = connectedPlayers.get(ws.id);
+      player.strongStimulusChoice(message.choice);
+
     } else {
       console.log("Unknown message");
     }

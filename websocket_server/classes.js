@@ -109,6 +109,10 @@ export class Player {
         }
     }
 
+    /**
+     * Help function to determine if the player has won
+     * @returns {Boolean} - True if player won, false otherwise
+     */
     playerWon() {
         if (this.currentSpace <= 0) {
             return true;
@@ -274,12 +278,36 @@ export class Player {
     }
 
     /**
-     * Skips the player's next turn
+     * Skips the player's next turn, query player if they are in Hyperpolarization
+     * and have strong stimulus if they want to counteract the skip
      * @returns
      */
     skip() {
-        this.skipNextTurn = true;
-        return;
+        // Check if player is in Hyperpolarization and has a strong stimulus card
+        if (this.currentStage === 4 && this.potentialCards.find(card => card.name === "strong_stimulus")) {
+            this.sendToPlayer(this.playerId, {
+                type: "QUERY_STRONG_STIMULUS"
+            });
+            return;
+        } else {
+            this.skipNextTurn = true;
+            return;
+        }
+    }
+
+    /**
+     * Helper function for if player is in Hyperpolarization and has strong stimulus
+     * @param {Boolean} choice
+     * @returns
+     */
+    strongStimulusChoice(choice) {
+        if(!choice) {
+            this.skipNextTurn = true;
+            return;
+        } else {
+            this.discard(this.potentialCards.findIndex(card => card.name === "strong_stimulus"));
+            return;
+        }
     }
 
     /**
@@ -319,6 +347,10 @@ export class Player {
         }
     }
 
+    /**
+     * Helper function to apply the toxin effect and either remove a life or kill a player
+     * @returns
+     */
     applyToxin() {
         this.lives--;
         if (this.lives <= 0) {
