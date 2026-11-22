@@ -151,7 +151,8 @@ function pickNextPlayer(currentPlayer) {
   } else {
     nextPlayer.turn = true;
     sendToPlayer(nextPlayer.playerId, {
-      type: "PLAYERS_TURN"
+      type: "PLAYERS_TURN",
+      name: nextPlayer.name
     });
   }
 }
@@ -161,7 +162,8 @@ function startGame() {
   const firstPlayer = connectedPlayers.values().next().value;
   firstPlayer.turn = true;
   sendToPlayer(firstPlayer.playerId, {
-    type: "PLAYERS_TURN"
+    type: "PLAYERS_TURN",
+    name: firstPlayer.name
   });
 }
 

@@ -284,7 +284,7 @@ export class Player {
      */
     skip() {
         // Check if player is in Hyperpolarization and has a strong stimulus card
-        if (this.currentStage === 4 && this.potentialCards.find(card => card.name === "strong_stimulus")) {
+        if (this.currentStage === 4 && this.potentialCards.find(card => card.cardName === "strong_stimulus")) {
             this.sendToPlayer(this.playerId, {
                 type: "QUERY_STRONG_STIMULUS"
             });
