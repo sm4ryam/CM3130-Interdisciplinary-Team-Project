@@ -7,6 +7,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
 <body style="font-family: sans-serif;" >
+    <!--FIRST SCREEN, INDICATES IF USER IS HOST OR PLAYER-->
     <section id="main-menu" style="display: block;">
         <div class="flex flex-col items-center min-h-screen" >
             <div class="flex flex-col items-center gap-5 pt-5">
@@ -24,6 +25,7 @@
 
         </div>
     </section>
+    <!--SELECT AMOUNT OF PLAYERS HOST SCREEN-->
     <section id="host-setup" style="display: none;">
         <div class="flex flex-col items-center min-h-screen" >
             <div class="flex flex-col items-center gap-5 pt-5">
@@ -46,7 +48,7 @@
             </div>
         </div>
     </section>
-
+<!--NAME INPUT SCREEN-->
     <section id="player-setup" style="display: none;">
         <div class="flex flex-col items-center min-h-screen gap-15">
             <div class="flex flex-col items-center gap-5 pt-5">
@@ -58,11 +60,11 @@
                     <label for="username" class="text-center py-2">Please choose a name:</label>
                     <input type="text" id="username" name="username" required placeholder="Enter your name here" class="bg-gray-500 hover:bg-gray-400 focus:outline-2 focus:outline-offset-2 focus:outline-black rounded-md p-1 w-full max-w-[300px]">
                 </div>
-                <button id="save-name" class="w-3/4 max-w-[200px] bg-blue-500 py-2">Start</button>
+                <button id="save-name" class="w-3/4 max-w-[200px] bg-blue-500 py-2" onclick="ws.send(JSON.stringify({type: 'NAME_CHOICE', name:  document.getElementById('username').value}))" >Start</button>
             </div>
         </div>
     </section>
-
+<!--WAITING LOBBY SCREEN-->
     <section id="waiting-lobby" style="display: none;">
         <div class="flex flex-col items-center min-h-screen gap-20 w-full">
             <div class="flex flex-col items-center gap-5 pt-5">
@@ -70,10 +72,10 @@
                 <div><h2 class="text-2xl text-center">Waiting for all players to join</h2></div>
             </div>
             <div id="players-joined"  class="grid sm:grid-cols-1 grid-cols-2 gap-10 w-full sm:max-w-[200px] max-w-[400px] px-3">
-                <p class="bg-blue-500 py-2 text-center">Player 1</p> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                <p class="bg-blue-500 py-2 text-center">Player 2</p> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                <p class="bg-blue-500 py-2 text-center">Player 3</p> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                <p class="bg-blue-500 py-2 text-center">Player 4</p> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                <p class="bg-blue-500 py-2 text-center">Player 1</p> <!--PLACEHOLDER DATA ADD REMOVE WHEN CSS IS DONE-->
+                <p class="bg-blue-500 py-2 text-center">Player 2</p> <!--PLACEHOLDER DATA ADD REMOVE WHEN CSS IS DONE-->
+                <p class="bg-blue-500 py-2 text-center">Player 3</p> <!--PLACEHOLDER DATA ADD REMOVE WHEN CSS IS DONE-->
+                <p class="bg-blue-500 py-2 text-center">Player 4</p> <!--PLACEHOLDER DATA ADD REMOVE WHEN CSS IS DONE-->
             </div>
             <button id="start-game" onclick="ws.send(JSON.stringify({type: 'START'}))" style="display: none;" class="w-full max-w-[250px] bg-red-500 py-2 text-center">Start the Game!</button>
         </div>
@@ -162,25 +164,31 @@
     <section id="player-hand" style="display: none;">
         <div class=" flex flex-col items-center min-h-screen" >
             <div class="w-full flex flex-col items-center">
-                <div class="flex flex-row justify-between w-full pt-2 px-2">
-                    <h1 class="text-xl">PLAYER _</h1> <!--PLAYER NUMBER GOES HERE-->
-                    <div class="text-xl bg-green-500 px-5 rounded-full aspect-square flex justify-center items-center">?</div>
+                <div class="flex flex-row items-center w-full pt-2 px-2">
+                    <h1 class="text-lg" id="player-name"></h1> <!--PLAYER NUMBER GOES HERE-->
+                    <div class="flex-row flex-1 px-4 gap-1 flex h-fit">
+                        <div class="bg-green-500 w-[10%] aspect-square max-w-[30px] rounded-full" id="damage-3"></div>
+                        <div class="bg-green-500 w-[10%] aspect-square max-w-[30px] rounded-full" id="damage-2"></div>
+                        <div class="bg-green-500 w-[10%] aspect-square max-w-[30px] rounded-full" id="damage-1"></div>
+
+                    </div>
+                    <div class="text-xl bg-green-500 sm:px-5 px-4 rounded-full aspect-square flex justify-center items-center">?</div>
                 </div>
-                <h2 class="text-1xl py-2 text-center sm:py-10 py-2">PLEASE CHOOSE A CARD</h2>
+                <h2 class="text-1xl py-2 text-center sm:py-10 py-2" id="player-status-text">PLEASE WAIT FOR YOUR TURN</h2>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 sm:gap-15 gap-5 w-[min(80%,30dvh)] sm:w-[min(100%,65dvh)]  border-2 border-indigo-600">
+            <div class="grid grid-cols-1 sm:grid-cols-3 sm:gap-15 gap-5 w-[min(80%,30dvh)] sm:w-[min(100%,65dvh)]  border-2 border-indigo-600 hidden" id="card-div">
                 <div id="potential-hand" class="grid grid-cols-2 sm:gap-15 gap-5 sm:col-span-2">
-                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER WHEN ACTUAL IMAGES ARE ADDED-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER WHEN ACTUAL IMAGES ARE ADDED-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER WHEN ACTUAL IMAGES ARE ADDED-->
+                    <div class="bg-red-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER WHEN ACTUAL IMAGES ARE ADDED-->
                 </div>
                 <div id="action-hand" class="grid grid-cols-2 sm:grid-cols-1 sm:gap-15 gap-5 sm:col-span-1 ">
-                    <div class="bg-blue-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
-                    <div class="bg-blue-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER-->
+                    <div class="bg-blue-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER WHEN ACTUAL IMAGES ARE ADDED-->
+                    <div class="bg-blue-500 w-full aspect-[2/3]"></div> <!--PLACEHOLDER DATA ADD CLASSES TO JS LATER WHEN ACTUAL IMAGES ARE ADDED-->
                 </div>
             </div>
-            <div class="flex flex-col w-full px-5 items-center sm:py-10 pt-3">
+            <div class="flex flex-col w-full px-5 items-center sm:py-10 pt-3 hidden" id="play-discard-buttons">
                 <h3 class="text-center">PLAY OR DISCARD THESE CARDS?</h3>
                 <div class="flex flex-row  gap-5">
                     <button id="play-cards" class="bg-green-500" onclick="ws.send(JSON.stringify({type: 'PLAY_CARDS', cards: selectedCards}))">Play Selected Cards</button>
@@ -188,6 +196,23 @@
                 </div>
 
             </div>
+            <p id="message-cards" class="text-red-500 mt-auto font-bold"></p>
+        </div>
+
+    </section>
+
+    <!--FINISH SCREEN-->
+    <section id="finish-screen" style="display: none;">
+        <div class="flex flex-col items-center min-h-screen" >
+            <div class="flex flex-col items-center gap-5 pt-5">
+                <div><h1 class="text-5xl text-center">You're Getting on my Nerves!</h1></div>
+                <div><h2 class="text-3xl text-center pb-2" id="winner-here">PLAYER HERE</h2></div>
+            </div>
+            <div class="flex flex-col items-center my-auto w-full">
+                <h2 class="text-2xl text-center pb-2">Want to play another game?</h2>
+                <button class="text-3xl bg-green-500 py-2 text-center w-3/4 max-w-[300px]">Start again!</button>
+            </div>
+
         </div>
 
     </section>
@@ -197,8 +222,28 @@
 
 
 
-
-
+    <!--POPUP THAT SHOWS TO PLAYER IF THEY WANT TO USE THEIR STRONG STIMULUS CARD TO COUNTERACT SKIP-->
+    <div id="sspopup" class="hidden fixed inset-0 w-full">
+        <div class="py-2 px-1 bg-blue-500 flex flex-col items-center gap-2">
+            <p class="text-center text-sm sm:text-lg">Somebody has used a Relative Refractory Period card on you! Use your Strong Stimulus card to counteract skip?</p>
+            <div class="flex flex-row w-full py-2 gap-10 justify-center">
+                <button class="bg-green-500 w-[25%] max-w-[200px] py-1" onclick="chooseStrongStimulus(true)">YES</button>
+                <button class="bg-green-500 w-[25%] max-w-[200px] py-1" onclick="chooseStrongStimulus(false)">NO</button>
+            </div>
+        </div>
+    </div>
+    <!--POPUP THAT SHOWS TO ALL PLAYERS WHEN GAME IS FINISHED-->
+    <div id="gameendpopup" class="fixed inset-0 w-full h-full" style="display: none;">
+        <div class="py-2 px-1 bg-black/50 flex flex-col items-center justify-center gap-2 h-full">
+            <div class="bg-green-500 flex flex-col items-center w-full">
+                <p class="text-center text-lg sm:text-xl">GAME OVER!</p>
+                <p class="text-center text-sm sm:text-lg">Somebody has won the game!</p>
+                <div class="flex flex-row w-full py-2 gap-10 justify-center">
+                    <button class="bg-blue-500 w-[50%] max-w-[200px] py-1" onclick="showfinishscreen()">NEXT</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <script>
         // Automatically connect using the IP address the phone used to load this page
@@ -243,6 +288,39 @@
                 });
                 container.appendChild(cardElement); // Append the card to the card type's div
             });
+        }
+        function DisplaySSPopup(){
+            document.getElementById("sspopup").classList.remove("hidden") //SHOW SS POPUP WHEN PLAYER CAN USE SS CARD TO COUNTERACT SKIP
+
+        }
+        function HideSSPopup(){
+            document.getElementById("sspopup").classList.add("hidden") //HIDE SS POPUP WHEN PLAYER ANSWERS YES OR NO
+
+        }
+        function chooseStrongStimulus(choice) {
+            ws.send(JSON.stringify({type: "PLAYER_STRONG_STIMULUS_CHOICE",choice: choice}));  //SAVE CHOICE AND SEND TO SERVER AND HIDE SS POPUP
+            HideSSPopup();
+        }
+
+        function DisplayGameEndPopup(){
+            document.getElementById("gameeendpopup").style.display = "block"; //SHOW POPUP WHEN GAME HAS ENDED
+        }
+
+        function showfinishscreen(){
+            document.getElementById("gameeendpopup").style.display = "none";
+            document.getElementById("player-hand").style.display = "none"; //SHOW FINISH SCREEN WHEN PLAYER CLICKS ON BUTTON TO MOVE ON. HIDE END GAME POPUP AND CARD HAND SCREEN
+            document.getElementById("finish-screen").style.display = "block";
+        }
+
+        let damageCount = 0 //CALCULATE DAMAGE ALREADY TAKEN AND DISPLAY LIFE ELEMENT DIFFERENTLY DEPENDING ON DAMAGE TAKEN
+        function showDamage(){
+            if (damageCount >= 3){
+                return
+            }
+            damageCount++
+            document.getElementById(`damage-${damageCount}`).classList.remove("bg-green-500");
+            document.getElementById(`damage-${damageCount}`).classList.add("bg-gray-300");
+
         }
 
         function movePlayer(playerId, steps) {
@@ -306,8 +384,13 @@
                     }
                 }
             } else if(message.type === "PLAYER_JOINED") {
+                let name = document.createElement("p");
+                name.innerText = message.name;
+                name.classList.add("bg-blue-500", "py-2", "text-center")
+                document.getElementById("players-joined").appendChild(name);
 
-                document.getElementById('players-joined').innerHTML += '<p> ' + message.name + ' has joined </p>';
+
+                document.getElementById('joined-notifier').innerHTML = `${message.name} has joined!`
             } else if (message.type === "GAME_READY") {
             document.getElementById('start-game').style.display = "inline-block";
             } else if (message.type === "HAND_UPDATE") {
@@ -315,7 +398,10 @@
                 displayCards(message.potentialCards, "potential-hand", "potential"); // Calls the display cards function to display the cards for each type in seperate divs
                 displayCards(message.actionCards, "action-hand", "action");
             } else if (message.type === "PLAYERS_TURN") {
-                //TODO active buttons on player's screen so they can play
+                document.getElementById("card-div").classList.remove("hidden")
+                document.getElementById("play-discard-buttons").classList.remove("hidden")
+                document.getElementById("player-name").innerHTML= message.name
+                document.getElementById("player-status-text").innerHTML="PLEASE CHOOSE A CARD"
             } else if (message.type === "ADD_NEW_PLAYER") {
                 //TODO: Host shoud add a new player to the board
                 const newPlayer = {
@@ -330,6 +416,27 @@
                 movePlayer(playerId, steps);
             } else if (message.type === "ERROR") {
                 document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
+            }else if (message.type === "QUERY_STRONG_STIMULUS"){
+                DisplaySSPopup()
+
+            }else if (message.type === "GAME_END"){
+                let winner = message.winner
+                let winnertext = `${winner} has won the game! Congratulations!`
+                document.getElementById("winner-here").innerHTML = winnertext
+                DisplayGameEndPopup()
+            }
+            else if (message.type === "DAMAGE"){
+                showDamage()
+            }else if (message.type === "TURN_SKIPPED"){
+                document.getElementById("message-cards").innerHTML="Your turn as been skipped!"
+            }else if (message.type === "END_TURN"){
+                document.getElementById("card-div").classList.add("hidden")
+                document.getElementById("play-discard-buttons").classList.add("hidden")
+                document.getElementById("player-status-text").innerHTML="PLEASE WAIT FOR YOUR TURN"
+            }else if(message.type === "FAILED_TO_PLAY"){
+                document.getElementById("message-cards").innerHTML="Oops! This combination of cards is incompatible! Try again!"
+            }else if(message.type === "CARDS_PLAYED"){
+                document.getElementById("message-cards").innerHTML="Successfully played cards! Check your progress on the board!"
             }
         }
 
