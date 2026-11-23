@@ -21,7 +21,7 @@
                 <button class="py-[15px] bg-blue-500 w-full mt-5">View the rules!</button> <!-- TO DO (Add click event to view rules) host-setup-->
                 <div id="messages" class="text-center"></div>
             </div>
-            
+
         </div>
     </section>
     <section id="host-setup" style="display: none;">
@@ -79,9 +79,86 @@
         </div>
     </section>
 
-    <div id="game-board" style="display: none;">
+    <section id="game-board" style="display: none;">
         This is the game board, shown on the host device
-    </div>
+        <div class="@container relative w-full max-w-[900px] aspect-[3/2] mx-auto bg-[url('/GameBoard.svg')] bg-contain bg-no-repeat border-slate-700">
+            <!-- Space 0 (start): 10% of the board's width, always a square -->
+            <div id="space-0" class="absolute top-[52%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]">
+
+            <!-- Player Tokens: Sized relative to the board width (cqw) -->
+                <div id="player-1" class="w-[3.5cqw] h-[3.5cqw] text-[1.4cqw] rounded-full bg-rose-500 text-white font-bold flex items-center justify-center shadow" style="display: none;">
+                    P1
+                </div>
+                <div id="player-2" class="w-[3.5cqw] h-[3.5cqw] text-[1.4cqw] rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shadow" style="display: none;">
+                    P2
+                </div>
+                <div id="player-3" class="w-[3.5cqw] h-[3.5cqw] text-[1.4cqw] rounded-full bg-green-500 text-white font-bold flex items-center justify-center shadow" style="display: none;">
+                    P3
+                </div>
+                <div id="player-4" class="w-[3.5cqw] h-[3.5cqw] text-[1.4cqw] rounded-full bg-yellow-600 text-white font-bold flex items-center justify-center shadow" style="display: none;">
+                    P4
+                </div>
+            </div>
+
+            <!-- Spaces going up -->
+            <div id="space-1" class="absolute top-[45%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-2" class="absolute top-[40%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-3" class="absolute top-[36%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-4" class="absolute top-[31%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-5" class="absolute top-[27%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-6" class="absolute top-[23%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-7" class="absolute top-[18%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-8" class="absolute top-[13%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-9" class="absolute top-[8%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-10" class="absolute top-[4%] left-[28%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+
+            <!-- Spaces going right -->
+             <div id="space-11" class="absolute top-[4%] left-[34%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-12" class="absolute top-[4%] left-[40%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-13" class="absolute top-[4%] left-[45%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-14" class="absolute top-[4%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-15" class="absolute top-[4%] left-[56%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-16" class="absolute top-[4%] left-[62%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-17" class="absolute top-[4%] left-[67%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+             <div id="space-18" class="absolute top-[4%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+
+             <!-- Spaces going down-->
+            <div id="space-19" class="absolute top-[8%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-20" class="absolute top-[13%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-21" class="absolute top-[18%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-22" class="absolute top-[23%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-23" class="absolute top-[27%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-24" class="absolute top-[31%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-25" class="absolute top-[36%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-26" class="absolute top-[40%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-27" class="absolute top-[45%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-28" class="absolute top-[52%] left-[72%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+
+            <!-- Propogation spaces, right to left-->
+            <div id="space-29" class="absolute top-[65%] left-[93%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-30" class="absolute top-[65%] left-[88%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-31" class="absolute top-[65%] left-[83%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-32" class="absolute top-[65%] left-[79%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-33" class="absolute top-[65%] left-[74%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-34" class="absolute top-[65%] left-[69%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-35" class="absolute top-[65%] left-[64%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-36" class="absolute top-[65%] left-[59%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-37" class="absolute top-[65%] left-[55%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-38" class="absolute top-[65%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-39" class="absolute top-[65%] left-[45%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-40" class="absolute top-[65%] left-[41%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-41" class="absolute top-[65%] left-[36%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-42" class="absolute top-[65%] left-[31%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-43" class="absolute top-[65%] left-[26%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-44" class="absolute top-[65%] left-[22%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-45" class="absolute top-[65%] left-[17%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-46" class="absolute top-[65%] left-[12%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+            <div id="space-47" class="absolute top-[65%] left-[7%] -translate-x-1/2 -translate-y-1/2 w-[10%] aspect-square flex flex-wrap items-center justify-center gap-[4%]"></div>
+        </div>
+        <button id="test-move" class="bg-green-500" onclick="movePlayer(players.keys().next().value, 1)">test move</button>
+        <button id="test-move" class="bg-green-500" onclick="resetToStart(players.keys().next().value)">reset</button>
+    </section>
+
     <section id="player-hand" style="display: none;">
         <div class=" flex flex-col items-center min-h-screen" >
             <div class="w-full flex flex-col items-center">
@@ -126,10 +203,13 @@
     <script>
         // Automatically connect using the IP address the phone used to load this page
         const ws = new WebSocket('ws://' + window.location.host);
-        let selectedCards=[];
+        let selectedCards = [];
 
         const inputField = document.getElementById("username");
         const saveBtn = document.getElementById("save-name");
+
+        // Player position's are stored in a map, using the player's UUID as the key
+        let players = new Map();
 
         function showScreen(screenId) {
             document.getElementById("main-menu").style.display = "none";
@@ -165,6 +245,36 @@
             });
         }
 
+        function movePlayer(playerId, steps) {
+            const player = players.get(playerId);
+            player.position += steps;
+            const targetSpace = document.getElementById(`space-${player.position}`);
+            const playerIcon = document.getElementById(`${player.id}`);
+
+            if (targetSpace) {
+                targetSpace.appendChild(playerIcon);
+            }
+        }
+
+        function resetToStart(playerId) {
+            const player = players.get(playerId);
+            player.position = 0;
+            const targetSpace = document.getElementById(`space-${player.position}`);
+            const playerIcon = document.getElementById(`${player.id}`);
+
+            if (targetSpace) {
+                targetSpace.append(playerIcon);
+            }
+        }
+
+        //Test thing
+        document.querySelector("#game-board .relative").addEventListener("click", (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const left = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+            const top  = ((e.clientY - rect.top)  / rect.height * 100).toFixed(1);
+            console.log(`top-[${top}%] left-[${left}%]`);
+        });
+
         ws.onopen = () => {
         console.log("Connected to server successfully!");
         };
@@ -190,6 +300,10 @@
                     ws.send(JSON.stringify({
                     type: "PLAYER_HAND_READY"
                     }));
+                } else if (message.screen === "game-board") {
+                    for (const player of players.values()) {
+                        document.getElementById(player.id).style.display = "flex";
+                    }
                 }
             } else if(message.type === "PLAYER_JOINED") {
 
@@ -202,6 +316,18 @@
                 displayCards(message.actionCards, "action-hand", "action");
             } else if (message.type === "PLAYERS_TURN") {
                 //TODO active buttons on player's screen so they can play
+            } else if (message.type === "ADD_NEW_PLAYER") {
+                //TODO: Host shoud add a new player to the board
+                const newPlayer = {
+                    id: "player-" + (players.size + 1),
+                    position: 0
+                };
+                players.set(message.player.playerId, newPlayer);
+            } else if (message.type === "MOVE") {
+                //TODO: Host should move the player
+                const playerId = message.player.playerId;
+                const steps = message.forward ? 1 : -1;
+                movePlayer(playerId, steps);
             } else if (message.type === "ERROR") {
                 document.getElementById('messages').innerHTML += '<p>Server says: ' + message.message + '</p>';
             }

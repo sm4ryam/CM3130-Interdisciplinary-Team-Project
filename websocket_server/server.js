@@ -167,29 +167,39 @@ function startGame() {
 
 // *** Gameplay functions end here *** //
 
+const mimeTypes = {
+  ".html": "text/html",
+  ".svg": "image/svg+xml"
+};
+
 // 1. Create a basic Web Server to serve the HTML page to clientr
 const server = createServer((req, res) => {
-  let filePath;
+  const requestedFile = req.url === "/" ? "home.html" : req.url;
+  const baseDir = path.join(__dirname, "../websocket_client");
+  const filePath = path.join(baseDir, requestedFile);
 
-  if (req.url === "/") {
-    filePath = path.join(__dirname, "../websocket_client/home.html");
-  } else if (req.url === "/host.html") {
-    filePath = path.join(__dirname, "../websocket_client/host.html");
-  } else if (req.url === "/player.html") {
-    filePath = path.join(__dirname, "../websocket_client/player.html");
-  } else {
-    res.writeHead(404);
-    res.end("Page not found");
+  if (!filePath.startsWith(baseDir)) {
+    res.writeHead(403);
+    res.end("Access denied");
     return;
   }
 
+  const ext = path.extname(filePath).toLocaleLowerCase();
+  const contentType = mimeTypes[ext] || "application/octet-stream";
+
   fs.readFile(filePath, (err, content) => {
     if (err) {
-      res.writeHead(500);
-      res.end(`Error loading ${req.url}`);
-      return;
+      if (err.code === "ENOENT") {
+        res.writeHead(404);
+        res.end("File not found ");
+      } else {
+        res.writeHead(500);
+        res.end(`Server error: ${err.code}`);
       }
-    res.writeHead(200, { "content-type": "text/html"});
+      return;
+    }
+
+    res.writeHead(200, { "Content-Type": contentType});
     res.end(content);
     });
 });
@@ -282,6 +292,11 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-setup"
       }));
+      //TODO: Send to host to add a new player
+      sendToHost({
+        type: "ADD_NEW_PLAYER",
+        player: player
+      });
 
     } else if (message.type === "PLAYER_COUNT") {
       playerCountMax = message.count;
@@ -399,14 +414,8 @@ wss.on("connection", (ws) => {
 // 3. Start listening on port 8080 for ALL devices on the network
 server.listen(8080, '0.0.0.0', () => {
   console.log("Server running!");
-  console.log("Open this URL on your phone's browser: http://10.130.9.12:8080");
+  console.log("Open this URL on your phone's browser: http://10.228.130.105:8080");
 });
-
-//TODO: Messages that still need to be sent
-// When player ends turn, player client send END_TURN to server
-// Player picks up new cards until hand is full
-// Server changes active players
-// Server sends TURN_ENDED to previously active player
 
 /* ws.on("message", (message) => {
     // Convert Buffer to string

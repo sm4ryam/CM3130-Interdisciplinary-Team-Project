@@ -130,6 +130,12 @@ export class Player {
         for (i = 0; i < numOfMoves; i++) {
             if (this.currentSpace > 0) {
                 this.currentSpace--;
+                //TODO:Send Move forward message to host
+                this.sendToHost({
+                    type: "MOVE",
+                    player: this,
+                    forward: true
+                });
                 if (this.currentStage === 6 && this.playerWon()) {
                     this.sendToAll({
                         type: "GAME_END",
@@ -317,6 +323,12 @@ export class Player {
     back() {
         const lengthOfCurrentStage = gameBoard[this.currentStage];
         if (this.currentSpace < lengthOfCurrentStage) {
+            //TODO: Send move back message to host
+            this.sendToHost({
+                type: "MOVE",
+                player: this,
+                forward: false
+            });
             this.currentSpace++;
         }
         return;
@@ -329,8 +341,6 @@ export class Player {
      */
     applyPenalty(penaltyCard) {
         //Code flow:
-        //TODO: Should it ask the player if they want to use a Strong Stimulus or automatically use it???
-        //TODO: Add Strong Stimulus counter feature
         // First check if player is in Hyperpolarization
         // If yes, use Strong Stimulus if possible
         // Otherwise apply either skip or back penalty

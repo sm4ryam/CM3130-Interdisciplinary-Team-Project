@@ -136,6 +136,13 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @property {"QUERY_STRONG_STIMULUS"} type
  */
 
+/**
+ * Sent to host to tell it to initialize a new player
+ * @typedef {Object} AddNewPlayerMsg
+ * @property {"ADD_NEW_PLAYER"} type
+ * @property {player} player - The new player
+ */
+
 // *** Messages sent from a player *** //
 
 /**
@@ -184,6 +191,14 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @typedef {Object} PlayerStrongStimulusChoiceMsg
  * @property {"PLAYER_STRONG_STIMULUS_CHOICE"} type
  * @property {Boolean} choice - True if player wants to use strong stimulus, false otherwise
+ */
+
+/**
+ * Sent to the host telling in which player should be moved and in which direction
+ * @typedef {Object} MoveMsg
+ * @property {"MOVE"} type
+ * @property {player} player - The player the board should move
+ * @property {Boolean} forward - True if the player should move forward on the board, false if player should move backwards
  */
 
 // *** Messages sent from the host *** //
