@@ -130,7 +130,7 @@ export class Player {
         for (i = 0; i < numOfMoves; i++) {
             if (this.currentSpace > 0) {
                 this.currentSpace--;
-                //TODO:Send Move forward message to host
+                
                 this.sendToHost({
                     type: "MOVE",
                     player: this,
@@ -317,19 +317,20 @@ export class Player {
     }
 
     /**
-     * Moves the player back 1 space, unless player is already in first space of a stage
+     * Moves the player back 12 space, unless player is already in first space of a stage
      * @returns
      */
     back() {
         const lengthOfCurrentStage = gameBoard[this.currentStage];
-        if (this.currentSpace < lengthOfCurrentStage) {
-            //TODO: Send move back message to host
+        for (i = 0; i < 2; i++) {
+            if (this.currentSpace < lengthOfCurrentStage) {
             this.sendToHost({
                 type: "MOVE",
                 player: this,
                 forward: false
             });
             this.currentSpace++;
+            }
         }
         return;
     }

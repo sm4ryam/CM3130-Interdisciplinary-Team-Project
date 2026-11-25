@@ -129,15 +129,11 @@ function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionC
 }
 
 function pickNextPlayer(currentPlayer) {
-  const iterator = connectedPlayers.iterator();
-  let nextPlayer;
-  for (const[key] of iterator) {
-    if (key === currentPlayer.playerId) {
-      const next = iterator.next();
-      nextPlayer = next.done ? connectedPlayers.entries().next().value : next.value;
-      break;
-    }
-  }
+  const players = [...connectedPlayers.keys()];
+
+  const idx = players.indexOf(currentPlayer.playerId);
+  const nextPlayerId = players[(idx + 1) % players.length];
+  const nextPlayer = connectedPlayers.get(nextPlayerId);
 
   if (nextPlayer.lives <= 0) {
     pickNextPlayer(nextPlayer);
@@ -352,7 +348,8 @@ wss.on("connection", (ws) => {
         });
     } else if (message.type === "PLAY_CARDS") {
       const player = connectedPlayers.get(ws.id);
-      const sucessfullyPlayed = player.playCards(message.cards, message.opponent, ValidStageCombinations, ValidStagePenalites);
+      const sucessfullyPlayed = player.playCards(message.cards, message.opponent,
+                                                ValidStageCombinations, ValidStagePenalites);
       if (sucessfullyPlayed) {
         sendToPlayer(player.playerId, {
           type: "CARDS_PLAYED"});
@@ -416,7 +413,7 @@ wss.on("connection", (ws) => {
 // 3. Start listening on port 8080 for ALL devices on the network
 server.listen(8080, '0.0.0.0', () => {
   console.log("Server running!");
-  console.log("Open this URL on your phone's browser: http://10.228.130.105:8080");
+  console.log("Open this URL on your phone's browser: http://10.130.9.12:8080");
 });
 
 /* ws.on("message", (message) => {
