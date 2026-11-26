@@ -130,7 +130,7 @@ export class Player {
         for (i = 0; i < numOfMoves; i++) {
             if (this.currentSpace > 0) {
                 this.currentSpace--;
-                
+
                 this.sendToHost({
                     type: "MOVE",
                     player: this,
@@ -397,12 +397,15 @@ export class ActionCard {
      * Creates an instance of ActionCard
      * @param {string} cardName - The name of the card
      * @param {string} effectName - The name of the effect that the card has
+     * @param {string} cardUrl - The URL to the card's svg
      */
-    constructor(cardName, effectName) {
+    constructor(cardName, effectName, cardUrl) {
         /** @type {string} */
         this.cardName = cardName;
         /** @type {string} */
         this.effectName = effectName;
+        /** @type {string} */
+        this.cardUrl = cardUrl;
     }
 }
 
@@ -415,11 +418,14 @@ export class PotentialCard {
      * Creates an instance of a potential card
      * @param {string} cardName - The name of the card
      * @param {boolean} joker - True if the card can be used as a joker, false otherwise
+     * @param {string} cardUrl - The URL to the card's svg
      */
-    constructor(cardName, joker) {
+    constructor(cardName, joker, cardUrl) {
         /** @type {string} */
         this.cardName = cardName;
         /** @type {boolean} */
         this.joker = joker;
+        /** @type {string} */
+        this.cardUrl= cardUrl;
     }
 }

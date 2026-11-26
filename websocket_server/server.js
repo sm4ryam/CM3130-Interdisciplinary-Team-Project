@@ -114,7 +114,7 @@ function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionC
   for (let i = 0; i < actionCardDefinitions.length; i++) {
     const actionCardToAdd = actionCardDefinitions[i];
     for (let j = 0; j < actionCardToAdd.count; j++) {
-      startingActionDeck.push(new ActionCard(actionCardToAdd.name, actionCardToAdd.effect));
+      startingActionDeck.push(new ActionCard(actionCardToAdd.name, actionCardToAdd.effect, actionCardToAdd.url));
     }
   }
   shuffle(startingActionDeck, actionCardDeck);
@@ -122,7 +122,7 @@ function createNewDecks(actionCardDefinitions, potentialCardDefinitions, actionC
   for (let i = 0; i < potentialCardDefinitions.length; i++) {
     const potentialCardToAdd = potentialCardDefinitions[i];
     for (let j = 0; j < potentialCardToAdd.count; j++) {
-      startingPotentialDeck.push(new PotentialCard(potentialCardToAdd.name, potentialCardToAdd.joker));
+      startingPotentialDeck.push(new PotentialCard(potentialCardToAdd.name, potentialCardToAdd.joker, potentialCardToAdd.url));
     }
   }
   shuffle(startingPotentialDeck, PotentialCardDeck);
@@ -188,6 +188,7 @@ const server = createServer((req, res) => {
   fs.readFile(filePath, (err, content) => {
     if (err) {
       if (err.code === "ENOENT") {
+        console.log(`404 Missing: req.url="${req.url}" -> resolved="${filePath}"`);
         res.writeHead(404);
         res.end("File not found ");
       } else {
