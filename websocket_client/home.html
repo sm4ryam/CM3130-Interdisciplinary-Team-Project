@@ -8,7 +8,7 @@
 </head>
 <body style="font-family: sans-serif;" >
     <!--FIRST SCREEN, INDICATES IF USER IS HOST OR PLAYER-->
-    <section id="main-menu" style="display: block;">
+    <section id="main-menu" style="display: none;">
         <div class="flex flex-col items-center min-h-screen" >
             <div class="flex flex-col items-center gap-5 pt-5">
                 <div><h1 class="text-5xl text-center">You're Getting on my Nerves!</h1></div>
@@ -49,7 +49,7 @@
         </div>
     </section>
 <!--NAME INPUT SCREEN-->
-    <section id="player-setup" style="display: none;">
+    <section id="player-setup" style="display: block;">
         <div class="flex flex-col items-center min-h-screen gap-15">
             <div class="flex flex-col items-center gap-5 pt-5">
                 <div><h1 class="text-5xl text-center">You're Getting on my Nerves!</h1></div>
@@ -60,8 +60,9 @@
                     <label for="username" class="text-center py-2">Please choose a name:</label>
                     <input type="text" id="username" name="username" required placeholder="Enter your name here" class="bg-gray-500 hover:bg-gray-400 focus:outline-2 focus:outline-offset-2 focus:outline-black rounded-md p-1 w-full max-w-[300px]">
                 </div>
-                <button id="save-name" class="w-3/4 max-w-[200px] bg-blue-500 py-2" onclick="ws.send(JSON.stringify({type: 'NAME_CHOICE', name:  document.getElementById('username').value}))" >Start</button>
+                <button id="save-name" class="w-3/4 max-w-[200px] bg-blue-500 py-2" onclick="nameValidation()" >Start</button>
             </div>
+            <p id="name-error"></p>
         </div>
     </section>
 <!--WAITING LOBBY SCREEN-->
@@ -181,12 +182,12 @@
                     <!--ACTION CARD HAND GOES HERE-->
                 </div>
             </div>
-            <div class="flex flex-col w-full px-5 items-center sm:py-10 pt-3 hidden" id="play-discard-buttons">
+            <div class="flex flex-col w-full px-2 items-center sm:py-10 pt-3 gap-2 hidden" id="play-discard-buttons">
                 <h3 class="text-center">PLAY OR DISCARD THESE CARDS?</h3>
-                <div class="flex flex-row  gap-5">
-                    <button id="play-cards" class="bg-green-500" onclick="playcardssend()">Play Selected Cards</button>
-                    <button id="discard-cards" class="bg-green-500 py-2 px-1" onclick="ondiscardclick()">Discard Selected Cards</button>
-                    <button id="end-turn" class="bg-green-500 py-2 px-1" onclick="onendturnclick()">End Turn</button>
+                <div class="flex flex-row  justify-center w-full gap-5">
+                    <button id="play-cards" class="bg-green-500 w-[33%] max-w-[150px] py-2" onclick="playcardssend()">Play Cards</button>
+                    <button id="discard-cards" class="bg-green-500 w-[33%] max-w-[150px] py-2" onclick="ondiscardclick()">Discard Cards</button>
+                    <button id="end-turn" class="bg-green-500 w-[33%] max-w-[150px] py-2" onclick="onendturnclick()">End Turn</button>
                 </div>
 
             </div>
@@ -283,6 +284,22 @@
         let selectedCards = [];
         let jokerCardId = null;
         let jokerSelection = null;
+        let discardP = 0;
+        let discardA = 0;
+        let currenttarget = 1
+        let selectedtargets = []
+        let potentialH = document.getElementById("potential-hand")
+        let actionH = document.getElementById("action-hand")
+
+        function initializeVariables(){
+            selectedCards = [];
+            jokerCardId = null;
+            jokerSelection = null;
+            discardP = 0;
+            discardA = 0;
+            currenttarget = 1
+            selectedtargets = []
+        }
 
         const inputField = document.getElementById("username");
         const saveBtn = document.getElementById("save-name");
@@ -301,6 +318,7 @@
             document.getElementById(screenId).style.display = "block";
         }
 
+
         function displayCards(cards, containerId, cardType) {     // Function to display the player's hand whenever it updates
             const container = document.getElementById(containerId);
             container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
@@ -311,6 +329,7 @@
                 const cardElement = document.createElement("img");
                 cardElement.src = card.cardUrl;
                 cardElement.alt = "Playing card";
+                cardElement.setAttribute("data-target", currenttarget +=1);
                 cardElement.classList.add(
                     "w-full" ,
                     "aspect-[2/3]",
@@ -327,10 +346,23 @@
                     if (alreadySelected) {
                         selectedCards = selectedCards.filter(selectedCard => selectedCard.id !== card.id);
                         cardElement.classList.remove(...highlightClasses);
-                    }else{
+                        if (cardType = "potential"){
+                            discardP -= 1
+                        }else{
+                            discardA -= 1
+                        }
+                        let selecteddata = cardElement.getAttribute("data-target")
+                        selectedtargets = selectedtargets.filter(c => c !== selecteddata);
+                    }else{ 
                         if (selectedCards.length >= 3){
                             document.getElementById("message-cards").innerHTML="You have already selected the max of 3 cards! Please deselect a card before selecting another one"
                         }else{
+                            if(cardType = "potential"){
+                                discardP += 1
+                            }else{
+                                discardA += 1
+                            }
+                            selectedtargets.push(selecteddata)
                             selectedCards.push({id: card.id, type: cardType, joker:card.joker, name: card.cardName});
                             cardElement.classList.add(...highlightClasses);
                         }
@@ -441,19 +473,35 @@
             sendPlayCards();
         }
         function sendPlayCards() {
+            removeCards(potentialH)
+            removeCards(actionH)
             ws.send(JSON.stringify({type: "PLAY_CARDS",cards: selectedCards, jokerSelection: jokerSelection,jokerCardId: jokerCardId}));
-            selectedCards = [];
-            jokerSelection = null;
-            jokerCardId = null;
+            initializeVariables()
+        }
+
+        function removeCards(cardTypeDiv){
+            Array.from(cardTypeDiv.children).forEach(child => {
+                const childTarget = Number(child.dataset.target);
+                if (selectedtargets.includes(childTarget)){
+                    child.style.display = "none"
+                }
+
+            })
         }
 
         function ondiscardclick(){
-            ws.send(JSON.stringify({type: 'DISCARD_CARDS', cards: selectedCards}))
-            selectedCards = []
+            if (discardA >= 1 || discardP >=2){
+                document.getElementById("message-cards").innerHTML = "You have already discarded the max amount for this turn! (1 for Action, 2 for Potential)"
+            }else{
+                removeCards(potentialH)
+                removeCards(actionH)
+                ws.send(JSON.stringify({type: 'DISCARD_CARDS', cards: selectedCards}))
+                initializeVariables()
+            }
         }
         function onendturnclick(){
             ws.send(JSON.stringify({type: 'PLAYER_ENDS_TURN'}))
-            selectedCards = []
+            initializeVariables()
         }
 
 
@@ -506,7 +554,8 @@
             } else if (message.type === "GAME_READY") {
             document.getElementById('start-game').style.display = "inline-block";
             } else if (message.type === "HAND_UPDATE") {
-
+                potentialH.replaceChildren();
+                actionH.replaceChildren();
                 displayCards(message.potentialCards, "potential-hand", "potential"); // Calls the display cards function to display the cards for each type in seperate divs
                 displayCards(message.actionCards, "action-hand", "action");
             } else if (message.type === "PLAYERS_TURN") {
@@ -556,17 +605,22 @@
         document.getElementById('messages').innerHTML += '<p>Connection error</p>';
         };
 
+        function nameValidation(){
+            let input = document.getElementById('username')
+            const typedString = input.value;
+            let length = input.value.trim().length;
+            if(length <= 12 &&  length >= 3){
+                localStorage.setItem("savedName", typedString);
+                ws.send(JSON.stringify({type: 'NAME_CHOICE', name:  document.getElementById('username').value}))
+                showScreen("waiting-lobby");
+            }else{
+                document.getElementById("name-error").innerHTML = "Name should be between 3 and 12 characters"
+            }
+        }
 
+        
+            
 
-        saveBtn.addEventListener("click", function() {
-            const typedString = inputField.value;
-            localStorage.setItem("savedName", typedString);
-            ws.send(JSON.stringify({
-                type: "NAME_CHOICE",
-                name: typedString
-            }));
-            showScreen("waiting-lobby");
-        });
     </script>
 
 </body>
