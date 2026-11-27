@@ -46,3 +46,21 @@ function moveBack(player, steps) {
         }
     }
 }
+
+function doMovement(player, cards) {
+    const actionCard = cards.find(card => card instanceof ActionCard);
+ 
+    // start game
+    if (stageToEnter(player) === 0) {
+        player.currentStage = 1;
+        player.currentSpace = gameBoard[1];
+        player.sendToHost({ type: "MOVE", player: player, forward: true });
+        if (actionCard) player.endTurn(); // weak stimulus: no more moves this turn
+        return;
+    }
+    //next stage
+    if (player.currentSpace <= 0) {
+        player.currentStage++;
+        plater.currentSpace = gameBoard[player.currentStage];
+    moveForward(player, acrionCard ? 2 : 1);/**action card-move two spaces rather than 1 */
+}
