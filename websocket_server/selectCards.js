@@ -61,6 +61,6 @@ function doMovement(player, cards) {
     //next stage
     if (player.currentSpace <= 0) {
         player.currentStage++;
-        plater.currentSpace = gameBoard[player.currentStage];
+        player.currentSpace = gameBoard[player.currentStage];
     moveForward(player, actionCard ? 2 : 1);/**action card-move two spaces rather than 1 */
 }
