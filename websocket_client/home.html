@@ -304,23 +304,35 @@
         function displayCards(cards, containerId, cardType) {     // Function to display the player's hand whenever it updates
             const container = document.getElementById(containerId);
             container.innerHTML = "";       // Makes the div empty so it allows the updated cards to be appended
+
+            const highlightClasses = ["ring-4", "ring-yellow-400", "-translate-y-3", "rounded-lg"];
+
             cards.forEach(card => {         // For each card, create an image for the card and allow the card to be uniquely identified when selected for either playing or discarding
                 const cardElement = document.createElement("img");
                 cardElement.src = card.cardUrl;
                 cardElement.alt = "Playing card";
-                cardElement.classList.add("w-full" ,"aspect-[2/3]");
+                cardElement.classList.add(
+                    "w-full" ,
+                    "aspect-[2/3]",
+                    "cursor-pointer",
+                    "transition-transform",
+                    "duration-150");
+
+                if (selectedCards.some(selectedCards => selectedCards.id === card.id)) {
+                    cardElement.classList.add(...highlightClasses);
+                }
 
                 cardElement.addEventListener("click", () => {
                     const alreadySelected = selectedCards.some(selectedCard => selectedCard.id === card.id);
                     if (alreadySelected) {
                         selectedCards = selectedCards.filter(selectedCard => selectedCard.id !== card.id);
-                        cardElement.classList.remove("selected");
+                        cardElement.classList.remove(...highlightClasses);
                     }else{
                         if (selectedCards.length >= 3){
                             document.getElementById("message-cards").innerHTML="You have already selected the max of 3 cards! Please deselect a card before selecting another one"
                         }else{
                             selectedCards.push({id: card.id, type: cardType, joker:card.joker, name: card.cardName});
-                            cardElement.classList.add("selected");
+                            cardElement.classList.add(...highlightClasses);
                         }
                     }
 
@@ -429,7 +441,7 @@
             sendPlayCards();
         }
         function sendPlayCards() {
-            ws.send(JSON.stringify({type: "PLAY_CARDS",cards: selectedCards,jokerSelection: jokerSelection,jokerCardId: jokerCardId}));
+            ws.send(JSON.stringify({type: "PLAY_CARDS",cards: selectedCards, jokerSelection: jokerSelection,jokerCardId: jokerCardId}));
             selectedCards = [];
             jokerSelection = null;
             jokerCardId = null;

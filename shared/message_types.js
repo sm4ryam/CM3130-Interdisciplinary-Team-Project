@@ -169,6 +169,8 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @typedef {Object} PlayCardsMsg
  * @property {"PLAY_CARDS"} type
  * @property {[]} cards - The cards the player wants to play
+ * @property {PotentialCard | null} jokerSelection - The chosen joker card, if one was played
+ * @property {any} jokerCardId - The Id of the joker card???
  */
 
 /**
