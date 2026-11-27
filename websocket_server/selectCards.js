@@ -23,3 +23,25 @@ function stageToEnter(player) {
     if (player.currentSpace <= 0) return player.currentStage + 1;
     return player.currentStage;
 }
+
+/**move player forward*/ 
+function moveForward(player, steps) {
+    for (let i = 0; i < steps; i++) {
+        if (player.currentSpace > 0) {
+            player.currentSpace--;
+            player.sendToHost({ type: "MOVE", player: player, forward: true });
+            if (player.currentStage === 6 && player.currentSpace <= 0) {
+                player.sendToAll({ type: "GAME_END", winner: player });
+                return;
+            }
+        }
+    }
+}
+/**move back */
+function moveBack(player, steps) {
+    for (let i = 0; i < steps; i++) {
+        if (player.currentSpace < 6) {
+            player.currentSpace++;
+            player.sendToHost({ type: "MOVE", player: player, forward: false });
+        }
+    }
