@@ -45,3 +45,4 @@ function moveBack(player, steps) {
             player.sendToHost({ type: "MOVE", player: player, forward: false });
         }
     }
+}
