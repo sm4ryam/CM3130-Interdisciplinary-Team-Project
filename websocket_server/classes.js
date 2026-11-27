@@ -7,7 +7,7 @@ export let potentialCardsDiscard = [];
 
 // Each element represents a stage (from Axon Hillock to Finish)
 // The integer represents how many spaces are in a stage
-const gameBoard = [1, 9, 5, 7, 7, 1, 20];
+const gameBoard = [1, 8, 5, 7, 7, 1, 19];
 
 /**
  * Represents a connected player client
@@ -213,7 +213,7 @@ export class Player {
         // Check if valid movement combo, if correct move appropriate steps
         // If not check if valid attack combo, if correct do stuff to opponent
         // If neither alert player they are wrong
-        if (this.currentStage != 0 && this.currentSpace <= 0) {
+        if (this.currentStage != 0 && this.currentSpace <= 1) {
             this.currentStage++;
             this.currentSpace = gameBoard[this.currentStage];
         }
@@ -252,6 +252,7 @@ export class Player {
             }
             return allowedCombo.every(card => playedCardNames.includes(card));
         });
+        const validPenalties = [...new Set(Object.values(ValidStagePenalites).flat())];
 
         console.log(`Card combo vaild: ${isValidMovement}`);
 
@@ -263,7 +264,8 @@ export class Player {
                 this.move(1);
                 this.endTurn();
             } else if(playedCards.length === 1 && playedCards[0].cardName === "caffeine") {
-
+                console.log("Caffeine")
+                this.move(2);
             } else if (playedCards.length === 1 && playedCards[0].cardName === "strong_stimulus") {
                 console.log("Strong stimulus");
                 this.move(2);
@@ -272,7 +274,7 @@ export class Player {
                 this.move(1);
             }
         //TODO: add check to make sure it is a valid attack card
-        } else if (playedCards.length === 1 && playedCards[0] instanceof ActionCard) {
+        } else if (playedCards.length === 1 && validPenalties.includes(playedCards[0].cardName)) {
             console.log("Attack");
             const chosenOpponent = this.getOpponent(opponent);
             const penaltyCard = playedCards[0];

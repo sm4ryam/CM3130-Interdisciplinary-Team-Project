@@ -382,6 +382,7 @@ wss.on("connection", (ws) => {
       }
     } else if (message.type === "DISCARD_CARDS") {
       const player = connectedPlayers.get(ws.id);
+      console.log(message.cards);
       let hand = null
       for (const card of message.cards) {
         if (card.type === "potential") {
@@ -393,16 +394,6 @@ wss.on("connection", (ws) => {
         player.discard(cardi, card.type)
       }
       player.pickup(shuffle);
-      sendToPlayer(player.playerId, {
-      type: "HAND_UPDATE",
-      potentialCards: player.potentialCards,
-      actionCards: player.actionCards
-      }, connectedPlayers);
-      sendToPlayer(player.playerId, {
-        type: "END_TURN"
-      }, connectedPlayers);
-      player.endTurn();
-      pickNextPlayer(player);
     } else if (message.type === "PLAYER_ENDS_TURN") {
       const player = connectedPlayers.get(ws.id);
       player.pickup(shuffle);
