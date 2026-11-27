@@ -392,7 +392,7 @@ export class Player {
     }
 
     /**
-     * Apply the given penaly to the player, unless the player can use a Strong Stimulus to negate it
+     * Apply the given penalty to the player, unless the player can use a Strong Stimulus to negate it
      * @param {ActionCard} penaltyCard - The penalty card affecting the player
      * @returns {boolean} True if the player was successfully affected, false otherwise
      */
