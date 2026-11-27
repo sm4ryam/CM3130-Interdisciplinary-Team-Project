@@ -235,8 +235,8 @@ export class Player {
                 const handIndex = this.potentialCards.indexOf(playedCards[jokerIndex]);
                 this.discard(handIndex, "potential");
             } else {
-                sendToPlayer(player.playerId, { type: "FAILED_TO_PLAY" }, connectedPlayers);
-                sendToPlayer(player.playerId, {
+                this.sendToPlayer(player.playerId, { type: "FAILED_TO_PLAY" }, connectedPlayers);
+                this.sendToPlayer(player.playerId, {
                     type: "HAND_UPDATE",
                     potentialCards: player.potentialCards,
                     actionCards: player.actionCards
