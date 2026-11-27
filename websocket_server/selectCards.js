@@ -98,3 +98,28 @@ function doAttack(player, card, opponent) {
         opponent.skip();
     }
 }
+
+export function startTurn(player) {
+    player.potentialDiscards = 0;
+    player.actionDiscards = 0;
+}
+ 
+export function handleDiscard(player, msg) {
+    if (!player.turn) return false;
+ 
+    const isPotential = msg.cardType === "potential";
+    const hand = isPotential ? player.potentialCards : player.actionCards;
+    const used = (isPotential ? player.potentialDiscards : player.actionDiscards) || 0;
+    const limit = isPotential ? 2 : 1;
+ 
+    if (!hand[msg.index]) return false;
+    if (used >= limit) return false;
+ 
+    discardCard(player, hand[msg.index]);
+    if (isPotential) {
+        player.potentialDiscards = used + 1;
+    } else {
+        player.actionDiscards = used + 1;
+    }
+    return true;
+}
