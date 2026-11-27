@@ -4,6 +4,7 @@ const maxCards = 2; // Define the maximum number of cards allowed
 const maxPotentialDiscards = 2; // Define the maximum number of potential cards allowed
 const maxActions = 2; // Define the maximum number of actions allowed
 
+/**remove card from player and add to discard pile */
 function discardCard(player, card) {
     if(card instanceof ActionCard) {
         const index = player.actionCards.indexOf(card);
@@ -15,3 +16,5 @@ function discardCard(player, card) {
         potentialCardsDiscard.push(card);
     }
 }
+
+/**choose card for the space player is about to enter.stage 0=start*/
