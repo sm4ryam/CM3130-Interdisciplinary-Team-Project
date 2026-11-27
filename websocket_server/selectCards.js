@@ -65,3 +65,36 @@ function doMovement(player, cards) {
     }
     moveForward(player, actionCard ? 2 : 1);/**action card-move two spaces rather than 1 */
 }
+//**attacks
+function checkAttack(player, card, targetName, players, ValidStagePenalites) {
+    const opponent = players.find(p => p.name === targetName);
+    if (!opponent) return "Choose which other player to play this card against.";
+    if (opponent.playerId === player.playerId) return "You must choose another player.";
+    if (opponent.lives <= 0) return "That player has been eliminated.";
+ 
+    // startsWith so that "demyelinated" in the table also matches the card "demyelinated_axon"
+    const allowed = ValidStagePenalites[opponent.currentStage] || [];
+    if (!allowed.some(name => card.cardName.startsWith(name))) {
+        return "That card cannot be played against a player at this stage.";
+    }
+    // alcohol only works on a player who has not reached threshold yet
+    if (card.cardName === "alcohol" && opponent.currentSpace <= 0) {
+        return "That player has already reached threshold.";
+    }
+    // skip cards do not  stack- only one pending skip per player
+    if (card.effectName === "SKIP" && opponent.skipNextTurn) {
+        return "That player is already going to skip a turn.";
+    }
+    return opponent;
+}
+
+
+function doAttack(player, card, opponent) {
+    player.sendToPlayer(opponent.playerId, { type: "PENALTY", effect: card.effectName });
+    player.sendToHost({ type: "DISPLAY_PENALTY", player: opponent, effect: card.effectName });
+    if (card.effectName === "BACK") {
+        moveBack(opponent);
+    } else {
+        opponent.skip();
+    }
+}
