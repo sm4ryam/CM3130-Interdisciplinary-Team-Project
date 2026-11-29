@@ -1,5 +1,3 @@
-import { type } from "os";
-
 export let actionCards = [];
 export let potentialCards = [];
 export let actionCardsDiscard = [];
@@ -230,18 +228,15 @@ export class Player {
         if (jokerSelection){
             console.log("Joker activated");
             jokerIndex = playedCards.findIndex(card => card.joker);
-            if (jokerIndex !== -1) {
-                playedCardNames[jokerIndex] = jokerSelection;
-                const handIndex = this.potentialCards.indexOf(playedCards[jokerIndex]);
-                this.discard(handIndex, "potential");
-            } else {
-                this.sendToPlayer(player.playerId, { type: "FAILED_TO_PLAY" }, connectedPlayers);
-                this.sendToPlayer(player.playerId, {
-                    type: "HAND_UPDATE",
-                    potentialCards: player.potentialCards,
-                    actionCards: player.actionCards
-                    }, connectedPlayers);
+            if (jokerIndex === -1) {
+                console.log("Joker failed");
+                console.log(playedCards);
+                return false;
             }
+            const chosenName = typeof jokerSelection === "string"
+                ? jokerSelection
+                : jokerSelection.cardName;
+            playedCardNames[jokerIndex] = chosenName;
         }
 
         console.log("The played cards");
@@ -258,22 +253,21 @@ export class Player {
 
         if (isValidMovement) {
             console.log("Valid movement");
-            const actionCard = playedCards.find(card => card instanceof ActionCard);
-            if (actionCard && actionCard.cardName === "weak_stimulus") {
+            const hasWeakStimulus = playedCardNames.includes("weak_stimulus");
+            if (hasWeakStimulus) {
                 console.log("Weak stimulus");
                 this.move(1);
                 this.endTurn();
-            } else if(playedCards.length === 1 && playedCards[0].cardName === "caffeine") {
+            } else if(playedCardNames.length === 1 && playedCardNames[0] === "caffeine") {
                 console.log("Caffeine")
                 this.move(2);
-            } else if (playedCards.length === 1 && playedCards[0].cardName === "strong_stimulus") {
+            } else if (playedCardNames.length === 1 && playedCardNames[0] === "strong_stimulus") {
                 console.log("Strong stimulus");
                 this.move(2);
             } else {
                 console.log("Normal move");
                 this.move(1);
             }
-        //TODO: add check to make sure it is a valid attack card
         } else if (playedCards.length === 1 && validPenalties.includes(playedCards[0].cardName)) {
             console.log("Attack");
             const chosenOpponent = this.getOpponent(opponent);
@@ -305,10 +299,8 @@ export class Player {
                 this.discard(index, "action");
 
             }else if(playedCards[i] instanceof PotentialCard){
-                if (i !== jokerIndex){
-                    const index = this.potentialCards.indexOf(playedCards[i])
-                    this.discard(index, "potential");
-                }
+                const index = this.potentialCards.indexOf(playedCards[i])
+                this.discard(index, "potential");
             }
         }
 
@@ -369,7 +361,7 @@ export class Player {
             this.skipNextTurn = true;
             return;
         } else {
-            this.discard(this.potentialCards.findIndex(card => card.cardName === "strong_stimulus", "potential"));
+            this.discard(this.potentialCards.findIndex(card => card.cardName === "strong_stimulus"), "potential");
             return;
         }
     }

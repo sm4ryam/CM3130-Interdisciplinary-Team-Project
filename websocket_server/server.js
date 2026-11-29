@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import crypto from "crypto";
 import { Player, actionCards, potentialCards, actionCardsDiscard, potentialCardsDiscard, ActionCard, PotentialCard } from './classes.js';
 import { ActionCardDefinitions, PotentialCardDefinitions, ValidStageCombinations, ValidStagePenalites } from './card_and_effect_definitions.js';
-import { type } from 'os';
+import os from "node:os";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -417,10 +417,38 @@ wss.on("connection", (ws) => {
   });
 });
 
+// Server function
+function getIPv4() {
+  const interfaces = os.networkInterfaces();
+
+  const preferredNames = ["eth0", "en0", "ens3", "ensp0s3"];
+
+  for (const name of preferredNames) {
+    const iface = interfaces[name];
+    if (iface) {
+      for (const addr of iface) {
+        if (addr.family === "IPv4" && !addr.internal) {
+          return addr.address;;
+        }
+      }
+    }
+  }
+
+  for (const iface of Object.values(interfaces)) {
+    for (const addr of iface) {
+      if (addr.family === "IPv4" && !addr.internal) {
+        return addr.address;
+      }
+    }
+  }
+
+  return "127.0.0.1";
+}
+
 // 3. Start listening on port 8080 for ALL devices on the network
 server.listen(8080, '0.0.0.0', () => {
   console.log("Server running!");
-  console.log("Open this URL on your phone's browser: http://172.16.27.246:8080");
+  console.log(`Open this URL on your phone's browser: http://${getIPv4()}:8080`);
 });
 
 /* ws.on("message", (message) => {

@@ -343,21 +343,21 @@
 
                 cardElement.addEventListener("click", () => {
                     const alreadySelected = selectedCards.some(selectedCard => selectedCard.id === card.id);
+                    let selecteddata = cardElement.getAttribute("data-target");
                     if (alreadySelected) {
                         selectedCards = selectedCards.filter(selectedCard => selectedCard.id !== card.id);
                         cardElement.classList.remove(...highlightClasses);
-                        if (cardType = "potential"){
+                        if (cardType === "potential"){
                             discardP -= 1
                         }else{
                             discardA -= 1
                         }
-                        let selecteddata = cardElement.getAttribute("data-target")
                         selectedtargets = selectedtargets.filter(c => c !== selecteddata);
-                    }else{ 
+                    }else{
                         if (selectedCards.length >= 3){
                             document.getElementById("message-cards").innerHTML="You have already selected the max of 3 cards! Please deselect a card before selecting another one"
                         }else{
-                            if(cardType = "potential"){
+                            if(cardType === "potential"){
                                 discardP += 1
                             }else{
                                 discardA += 1
@@ -618,8 +618,8 @@
             }
         }
 
-        
-            
+
+
 
     </script>
 
