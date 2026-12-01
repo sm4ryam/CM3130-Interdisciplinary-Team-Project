@@ -490,7 +490,10 @@
         }
 
         function ondiscardclick(){
-            if (discardA >= 1 || discardP >=2){
+            if (selectedCards.length === 0) {
+                document.getElementById("message-cards").innerHTML = "Select a card to discard first!";
+            }
+            if (discardA > 1 || discardP > 2){
                 document.getElementById("message-cards").innerHTML = "You have already discarded the max amount for this turn! (1 for Action, 2 for Potential)"
             }else{
                 removeCards(potentialH)

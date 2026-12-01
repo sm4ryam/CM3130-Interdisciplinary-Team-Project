@@ -353,12 +353,14 @@ wss.on("connection", (ws) => {
       }, connectedPlayers);
         });
     } else if (message.type === "PLAY_CARDS") {
+      console.log("PLAY_CARDS message:", JSON.stringify(message));
       const player = connectedPlayers.get(ws.id);
       const hand = [...player.potentialCards, ...player.actionCards];
       const cards = message.cards.map(c => hand.find(h => h.id === c.id)).filter(Boolean);
 
       if (cards.length !== message.cards.length) {
         sendToPlayer(player.playerId, { type: "FAILED_TO_PLAY"}, connectedPlayers);
+        return;
       }
 
       const sucessfullyPlayed = player.playCards(cards, message.opponent,

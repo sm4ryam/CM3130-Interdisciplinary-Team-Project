@@ -270,7 +270,12 @@ export class Player {
             }
         } else if (playedCards.length === 1 && validPenalties.includes(playedCards[0].cardName)) {
             console.log("Attack");
+            console.log("opponent arg:", opponent, "| players:", [...this.players.keys()]);
             const chosenOpponent = this.getOpponent(opponent);
+            if (!chosenOpponent) {
+                console.log(`Opponent not found: ${opponent}`);
+                return false;
+            }
             const penaltyCard = playedCards[0];
             if (this.checkOpponent(chosenOpponent, penaltyCard, ValidStagePenalites)) {
                 this.sendToPlayer(chosenOpponent.playerId, {
@@ -324,13 +329,8 @@ export class Player {
      * @returns {boolean} Returns true if the opponent can be affected by the penalty card, false otherwise
      */
     checkOpponent(opponent, penaltyCard, ValidStagePenalites) {
-        const penalties = ValidStagePenalites[opponent.currentStage];
-        const isValidPenalty = penalties.includes(penaltyCard.cardName);
-        if (isValidPenalty) {
-            return true;
-        } else {
-            return false;
-        }
+        const penalties = ValidStagePenalites[opponent.currentStage] ?? [];
+        return penalties.includes(penaltyCard.cardName);
     }
 
     /**
