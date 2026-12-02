@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import crypto from "crypto";
 import { Player, actionCards, potentialCards, actionCardsDiscard, potentialCardsDiscard, ActionCard, PotentialCard } from './classes.js';
 import { ActionCardDefinitions, PotentialCardDefinitions, ValidStageCombinations, ValidStagePenalites } from './card_and_effect_definitions.js';
-import { type } from 'os';
+import os, { type } from "node:os";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,25 +23,25 @@ let playerCountReady = 0;
 /**
  * Send a message object to all connected clients in the form of a JSON object
  * @param {object} messageObject - The message to be sent
+ * @param {string} host - The ID of the host
+ * @param {Map<string, Player} players - A map of all connected players
  */
-function sendToAll(messageObject) {
+function sendToAll(messageObject, host, players) {
   const jsonString = JSON.stringify(messageObject);
 
-  wss.clients.forEach(function each(client) {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(jsonString);
-    }
-  })
+  sendToHost(messageObject, host);
+  sendToAllPlayers(messageObject, players);
 }
 
 /**
  * Send a message object to all connecteed players in the form of a JSON object
  * @param {object} messageObject - The message to be sent
+ * @param {Map<string, Player} players - A map of all connected players
  */
-function sendToAllPlayers(messageObject) {
+function sendToAllPlayers(messageObject, players) {
   const jsonString = JSON.stringify(messageObject);
 
-  connectedPlayers.forEach(function each(player) {
+  players.forEach(function each(player) {
     if (player && player.socket.readyState === WebSocket.OPEN) {
       player.socket.send(jsonString);
     }
@@ -52,9 +52,10 @@ function sendToAllPlayers(messageObject) {
  * Send a message object to a specified player in the form of a JSON object
  * @param {import('crypto').UUID} targetId - The UUID of the target player
  * @param {object} messageObject - The message to be sent
+ * @param {Map<string, Player} players - A map of all connected players
  */
-export function sendToPlayer(targetId, messageObject) {
-  const targetPlayer = connectedPlayers.get(targetId);
+export function sendToPlayer(targetId, messageObject, players) {
+  const targetPlayer = players.get(targetId);
 
   if (targetPlayer && targetPlayer.socket.readyState === WebSocket.OPEN) {
     targetPlayer.socket.send(JSON.stringify(messageObject));
@@ -66,24 +67,24 @@ export function sendToPlayer(targetId, messageObject) {
 /**
  * Send a message object to the connected host client in the form of a JSON object
  * @param {object} messageObject - The message to be sent
+ * @param {string} host - The ID of the host
  */
-function sendToHost(messageObject) {
-  const hostSocket = Array.from(wss.clients).find(client => client.id = hostId);
-  if (hostSocket && hostSocket.readyState === WebSocket.OPEN) {
-    hostSocket.send(JSON.stringify(messageObject));
+function sendToHost(messageObject, host) {
+  if (host && host.readyState === WebSocket.OPEN) {
+    host.send(JSON.stringify(messageObject));
   } else {
-    console.log(`Host ${hostId} is not connected`)
+    console.log(`Host ${host.id} is not connected`)
   }
 }
 
 /**
  * Find a connected player using their name
  * @param {string} playerName - The name of the player that is to be found
+ * @param {Map<string, Player} players - A map of all connected players
  * @returns {Player} - The player that was being searched
  */
-export function findPlayerByName(playerName) {
-  const player = connectedPlayers.find(player => player.name === playerName);
-  return player;
+export function findPlayerByName(playerName, players) {
+  return [...players.values()].find(player => player.name === playerName);
 }
 
 // *** Functions for sending messages ends here *** //
@@ -138,10 +139,10 @@ function pickNextPlayer(currentPlayer) {
   if (nextPlayer.lives <= 0) {
     pickNextPlayer(nextPlayer);
   } else if (nextPlayer.skipNextTurn) {
-    sendToHost({ type: "TURN_SKIPPED" });
+    sendToHost({ type: "TURN_SKIPPED" }, hostId);
     sendToPlayer(nextPlayer.playerId, {
       type: "TURN_SKIPPED"
-    });
+    }, connectedPlayers);
     nextPlayer.skipNextTurn = false;
     pickNextPlayer(nextPlayer);
   } else {
@@ -149,7 +150,7 @@ function pickNextPlayer(currentPlayer) {
     sendToPlayer(nextPlayer.playerId, {
       type: "PLAYERS_TURN",
       name: nextPlayer.name
-    });
+    }, connectedPlayers);
   }
 }
 
@@ -160,7 +161,7 @@ function startGame() {
   sendToPlayer(firstPlayer.playerId, {
     type: "PLAYERS_TURN",
     name: firstPlayer.name
-  });
+  }, connectedPlayers);
 }
 
 // *** Gameplay functions end here *** //
@@ -241,7 +242,8 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      hostId = ws.id;
+      const hostIdTemp = ws.id;
+      hostId =  Array.from(wss.clients).find(client => client.id === hostIdTemp);
 
       console.log(`Client ${ws.id} has been assiged role of host`);
 
@@ -282,7 +284,7 @@ wss.on("connection", (ws) => {
         return;
       }
 
-      const player = new Player(playerCountCurr, ws, ws.id, sendToPlayer, sendToHost, sendToAll);
+      const player = new Player(playerCountCurr, ws, ws.id, sendToPlayer, sendToHost, sendToAll, findPlayerByName);
       connectedPlayers.set(ws.id, player);
       playerCountCurr++;
       console.log(`Client ${ws.id} has been assiged role of player`);
@@ -291,11 +293,10 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-setup"
       }));
-      //TODO: Send to host to add a new player
       sendToHost({
         type: "ADD_NEW_PLAYER",
         player: player
-      });
+      }, hostId);
 
     } else if (message.type === "PLAYER_COUNT") {
       playerCountMax = message.count;
@@ -315,7 +316,7 @@ wss.on("connection", (ws) => {
       sendToAll({
         type: "PLAYER_JOINED",
         name: message.name
-      });
+      }, hostId, connectedPlayers);
 
       playerCountReady++;
 
@@ -323,6 +324,10 @@ wss.on("connection", (ws) => {
         console.log("All players joined, game ready to be started");
         sendToHost({
           type: "GAME_READY"
+        }, hostId);
+        connectedPlayers.forEach(player => {
+          player.host = hostId;
+          player.players = connectedPlayers;
         });
       }
     } else if (message.type === "START") {
@@ -330,11 +335,16 @@ wss.on("connection", (ws) => {
       sendToHost({
         type: "SHOW_SCREEN",
         screen: "game-board"
-      });
+      }, hostId);
       sendToAllPlayers({
         type: "SHOW_SCREEN",
         screen: "player-hand"
-      });
+      }, connectedPlayers);
+      const playerNames = [...players.values()].map(player => player.name);
+      sendToAll({
+        type: "PLAYER_NAMES",
+        playerNames: playerNames
+      }, hostId, connectedPlayers);
       startGame();
     } else if (message.type === "PLAYER_HAND_READY") {
 
@@ -345,28 +355,41 @@ wss.on("connection", (ws) => {
         type: "HAND_UPDATE",
         potentialCards: player.potentialCards,
         actionCards: player.actionCards
-      });
+      }, connectedPlayers);
         });
     } else if (message.type === "PLAY_CARDS") {
+      console.log("PLAY_CARDS message:", JSON.stringify(message));
       const player = connectedPlayers.get(ws.id);
-      const sucessfullyPlayed = player.playCards(message.cards, message.opponent,
-                                                ValidStageCombinations, ValidStagePenalites);
+      const hand = [...player.potentialCards, ...player.actionCards];
+      const cards = message.cards.map(c => hand.find(h => h.id === c.id)).filter(Boolean);
+
+      if (cards.length !== message.cards.length) {
+        sendToPlayer(player.playerId, { type: "FAILED_TO_PLAY"}, connectedPlayers);
+        return;
+      }
+
+      const sucessfullyPlayed = player.playCards(cards, message.opponent,
+                                                ValidStageCombinations, ValidStagePenalites,
+                                                 message.jokerSelection);
       if (sucessfullyPlayed) {
+        console.log("Cards played successfully");
         sendToPlayer(player.playerId, {
-          type: "CARDS_PLAYED"});
+          type: "CARDS_PLAYED"}, connectedPlayers);
       } else {
+        console.log("Failed to play cards");
         sendToPlayer(player.playerId, {
           type: "FAILED_TO_PLAY"
-        });
+        }, connectedPlayers);
       }
       if (player.turn === false) {
         sendToPlayer(player.playerId, {
           type: "END_TURN"
-        });
+        }, connectedPlayers);
         pickNextPlayer(player);
       }
     } else if (message.type === "DISCARD_CARDS") {
       const player = connectedPlayers.get(ws.id);
+      console.log(message.cards);
       let hand = null
       for (const card of message.cards) {
         if (card.type === "potential") {
@@ -378,16 +401,6 @@ wss.on("connection", (ws) => {
         player.discard(cardi, card.type)
       }
       player.pickup(shuffle);
-      sendToPlayer(player.playerId, {
-      type: "HAND_UPDATE",
-      potentialCards: player.potentialCards,
-      actionCards: player.actionCards
-      });
-      sendToPlayer(player.playerId, {
-        type: "END_TURN"
-      });
-      player.endTurn();
-      pickNextPlayer(player);
     } else if (message.type === "PLAYER_ENDS_TURN") {
       const player = connectedPlayers.get(ws.id);
       player.pickup(shuffle);
@@ -395,10 +408,10 @@ wss.on("connection", (ws) => {
         type: "HAND_UPDATE",
         potentialCards: player.potentialCards,
         actionCards: player.actionCards
-      });
+      }, connectedPlayers);
       sendToPlayer(player.playerId, {
         type: "END_TURN"
-      });
+      }, connectedPlayers);
       player.endTurn();
       pickNextPlayer(player);
     } else if (message.type === "PLAYER_STRONG_STIMULUS_CHOICE") {
@@ -411,10 +424,38 @@ wss.on("connection", (ws) => {
   });
 });
 
+// Server function
+function getIPv4() {
+  const interfaces = os.networkInterfaces();
+
+  const preferredNames = ["eth0", "en0", "ens3", "ensp0s3"];
+
+  for (const name of preferredNames) {
+    const iface = interfaces[name];
+    if (iface) {
+      for (const addr of iface) {
+        if (addr.family === "IPv4" && !addr.internal) {
+          return addr.address;;
+        }
+      }
+    }
+  }
+
+  for (const iface of Object.values(interfaces)) {
+    for (const addr of iface) {
+      if (addr.family === "IPv4" && !addr.internal) {
+        return addr.address;
+      }
+    }
+  }
+
+  return "127.0.0.1";
+}
+
 // 3. Start listening on port 8080 for ALL devices on the network
 server.listen(8080, '0.0.0.0', () => {
   console.log("Server running!");
-  console.log("Open this URL on your phone's browser: http://10.130.9.12:8080");
+  console.log(`Open this URL on your phone's browser: http://${getIPv4()}:8080`);
 });
 
 /* ws.on("message", (message) => {

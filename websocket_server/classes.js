@@ -1,5 +1,3 @@
-import { type } from "os";
-
 export let actionCards = [];
 export let potentialCards = [];
 export let actionCardsDiscard = [];
@@ -7,7 +5,7 @@ export let potentialCardsDiscard = [];
 
 // Each element represents a stage (from Axon Hillock to Finish)
 // The integer represents how many spaces are in a stage
-const gameBoard = [0, 8, 4, 6, 6, 0, 19];
+const gameBoard = [1, 8, 5, 7, 7, 1, 19];
 
 /**
  * Represents a connected player client
@@ -22,8 +20,9 @@ export class Player {
      * @param {function (UUID, Object): null} sendToPlayer - The function used to send to a player
      * @param {function (Object): null} sendToHost - The function used to send to the host
      * @param {function (Object): null} sendToAll - The function used to send to all connected clients
+     * @param {function (string, Map<string, Player): Player} findPlayerByName - The function find a connected player
      */
-    constructor(playerNumber, ws, id, sendToPlayer, sendToHost, sendToAll) {
+    constructor(playerNumber, ws, id, sendToPlayer, sendToHost, sendToAll, findPlayerByName) {
         /** @type {string} */
         this.name = "";
         /** @type {ws} */
@@ -52,6 +51,12 @@ export class Player {
         this.sendToHost = sendToHost;
         /** @type {function (Object): null} */
         this.sendToAll = sendToAll;
+        /** @type {function(string, Map<string, Player): Player} */
+        this.findPlayerByName = findPlayerByName;
+        /** @type {WebSocket} */
+        this.host = "";
+        /** @type {Map<string, Player>} */
+        this.players = new Map();
     }
 
     set name(name) {
@@ -60,6 +65,35 @@ export class Player {
 
     get name() {
         return this._name;
+    }
+
+    set host(host) {
+        this._host = host;
+    }
+
+    get host() {
+        return this._host;
+    }
+
+    set players(players) {
+        this._players = players;
+    }
+
+    get players() {
+        return this._players;
+    }
+
+    toJSON() {
+        return {
+            name: this.name,
+            playerNumber: this.playerNumber,
+            playerId: this.playerId,
+            curreStage: this.currentStage,
+            currentSpace: this.currentSpace,
+            lives: this.lives,
+            turn: this.turn,
+            skipNextTurn: this.skipNextTurn
+        };
     }
 
     /**
@@ -71,12 +105,12 @@ export class Player {
      */
     discard(indexOfCard, cardType){
         if (cardType == "potential"){
-            const discardedCard = this.potentialCards.splice(indexOfCard,1);
+            const [discardedCard] = this.potentialCards.splice(indexOfCard,1);
             potentialCardsDiscard.push(discardedCard);
         }
 
         if (cardType == "action"){
-            const discardedCard = this.actionCards.splice(indexOfCard,1);
+            const [discardedCard] = this.actionCards.splice(indexOfCard,1);
             actionCardsDiscard.push(discardedCard);
         }
         return;
@@ -100,7 +134,7 @@ export class Player {
                 shuffle(actionCardsDiscard, actionCards);
             }
             const actionCard = actionCards.pop();
-            if (actionCard.effect === "KILL") {
+            if (actionCard.effectName === "KILL") {
                 this.applyToxin();
                 //TODO: Are toxins added to discard or removed from game after use???
             } else {
@@ -127,20 +161,24 @@ export class Player {
      * @returns
      */
     move(numOfMoves) {
-        for (i = 0; i < numOfMoves; i++) {
+        for (let i = 0; i < numOfMoves; i++) {
             if (this.currentSpace > 0) {
+                console.log("Moving 1 space");
                 this.currentSpace--;
-
+                if (this.currentStage === 0) {
+                    this.currentStage++;
+                    this.currentSpace = gameBoard[this.currentStage];
+                }
                 this.sendToHost({
                     type: "MOVE",
                     player: this,
                     forward: true
-                });
+                }, this.host);
                 if (this.currentStage === 6 && this.playerWon()) {
                     this.sendToAll({
                         type: "GAME_END",
                         winner: this
-                    });
+                    }, this.host, this.players);
                     return;
                 }
             }
@@ -167,68 +205,88 @@ export class Player {
      * @param {PotentialCard|null} jokerSelection- The card the player wants the joker to be
      * @returns {boolean} Returns true if the cards were successfully played, false otherwise
      */
-    playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites,jokerSelection, ) {
+    playCards(playedCards, opponent, ValidStageCombinations, ValidStagePenalites, jokerSelection, ) {
         // Code flow:
         // Check if player on last space of current stage, if so check next stage's valid combos
         // Check if valid movement combo, if correct move appropriate steps
         // If not check if valid attack combo, if correct do stuff to opponent
         // If neither alert player they are wrong
-        if (this.currentSpace <= 0) {
+        if (this.currentStage != 0 && this.currentSpace <= 1) {
             this.currentStage++;
             this.currentSpace = gameBoard[this.currentStage];
         }
 
         const stageCombos = ValidStageCombinations[this.currentStage];
         if (!stageCombos) return false;
+        console.log("Valid stage combos");
+        console.log(stageCombos);
 
         let jokerIndex = -1;
+        const playedCardNames = playedCards.map(card => card.cardName);
 
         //Changes joker card to selected potential card
         if (jokerSelection){
-            for(let i=0;i<playedCards.length;i++){
-
-            if(playedCards[i].joker ){
-
-                //Discards joker
-                this.discard(i,"potential");
-
-                //Changes the joker card to players selection
-                playedCards[i] = jokerSelection;
-                jokerIndex = i;
+            console.log("Joker activated");
+            jokerIndex = playedCards.findIndex(card => card.joker);
+            if (jokerIndex === -1) {
+                console.log("Joker failed");
+                console.log(playedCards);
+                return false;
             }
-
+            const chosenName = typeof jokerSelection === "string"
+                ? jokerSelection
+                : jokerSelection.cardName;
+            playedCardNames[jokerIndex] = chosenName;
         }
-        }
 
+        console.log("The played cards");
+        console.log(playedCards);
         const isValidMovement = stageCombos.some(allowedCombo => {
-            if (allowedCombo.length !== playedCards.length) return false;
-            return allowedCombo.every(card => playedCards.includes(card));
+            if (allowedCombo.length !== playedCards.length) {
+                return false;
+            }
+            return allowedCombo.every(card => playedCardNames.includes(card));
         });
+        const validPenalties = [...new Set(Object.values(ValidStagePenalites).flat())];
 
+        console.log(`Card combo vaild: ${isValidMovement}`);
 
         if (isValidMovement) {
-            const actionCard = playedCards.find(card => card instanceof ActionCard);
-            if (actionCard && actionCard.cardName === "weak_stimulus") {
+            console.log("Valid movement");
+            const hasWeakStimulus = playedCardNames.includes("weak_stimulus");
+            if (hasWeakStimulus) {
+                console.log("Weak stimulus");
                 this.move(1);
                 this.endTurn();
-            } else if (actionCard) {
+            } else if(playedCardNames.length === 1 && playedCardNames[0] === "caffeine") {
+                console.log("Caffeine")
+                this.move(2);
+            } else if (playedCardNames.length === 1 && playedCardNames[0] === "strong_stimulus") {
+                console.log("Strong stimulus");
                 this.move(2);
             } else {
+                console.log("Normal move");
                 this.move(1);
             }
-        } else if (playedCards.length === 1 && playedCards[0] instanceof ActionCard) {
+        } else if (playedCards.length === 1 && validPenalties.includes(playedCards[0].cardName)) {
+            console.log("Attack");
+            console.log("opponent arg:", opponent, "| players:", [...this.players.keys()]);
             const chosenOpponent = this.getOpponent(opponent);
+            if (!chosenOpponent) {
+                console.log(`Opponent not found: ${opponent}`);
+                return false;
+            }
             const penaltyCard = playedCards[0];
             if (this.checkOpponent(chosenOpponent, penaltyCard, ValidStagePenalites)) {
-                this.sendToPlayer(chosenOpponent.id, {
+                this.sendToPlayer(chosenOpponent.playerId, {
                     type: "PENALTY",
                     effect: penaltyCard.effectName
-                });
+                }, this.players);
                 this.sendToHost({
                     type: "DISPLAY_PENALTY",
                     player: chosenOpponent,
                     effect: penaltyCard.effectName
-                });
+                }, this.host);
                 chosenOpponent.applyPenalty(penaltyCard);
             } else {
                 return false;
@@ -239,18 +297,15 @@ export class Player {
 
         // Code should only reach here if the selected cards were able to be played successfully
 
-        for(let i=0;i<playedCards.length;i++){
+        for(let i = 0; i < playedCards.length; i++){
 
             if(playedCards[i] instanceof ActionCard){
                 const index = this.actionCards.indexOf(playedCards[i])
                 this.discard(index, "action");
 
             }else if(playedCards[i] instanceof PotentialCard){
-                if (i !== jokerIndex){
-                    const index = this.potentialCards.indexOf(playedCards[i])
-                    this.discard(index, "potential");
-                }
-
+                const index = this.potentialCards.indexOf(playedCards[i])
+                this.discard(index, "potential");
             }
         }
 
@@ -263,7 +318,7 @@ export class Player {
      * @returns {Player} Returns the chosen player's Player object
      */
     getOpponent(opponentName) {
-        return findPlayerByName(opponentName);
+        return this.findPlayerByName(opponentName, this.players);
     }
 
     /**
@@ -274,13 +329,8 @@ export class Player {
      * @returns {boolean} Returns true if the opponent can be affected by the penalty card, false otherwise
      */
     checkOpponent(opponent, penaltyCard, ValidStagePenalites) {
-        const penalties = ValidStagePenalites[opponent.currentStage];
-        const isValidPenalty = penalties.includes(penaltyCard);
-        if (isValidPenalty) {
-            return true;
-        } else {
-            return false;
-        }
+        const penalties = ValidStagePenalites[opponent.currentStage] ?? [];
+        return penalties.includes(penaltyCard.cardName);
     }
 
     /**
@@ -293,7 +343,7 @@ export class Player {
         if (this.currentStage === 4 && this.potentialCards.find(card => card.cardName === "strong_stimulus")) {
             this.sendToPlayer(this.playerId, {
                 type: "QUERY_STRONG_STIMULUS"
-            });
+            }, this.players);
             return;
         } else {
             this.skipNextTurn = true;
@@ -311,7 +361,7 @@ export class Player {
             this.skipNextTurn = true;
             return;
         } else {
-            this.discard(this.potentialCards.findIndex(card => card.name === "strong_stimulus"));
+            this.discard(this.potentialCards.findIndex(card => card.cardName === "strong_stimulus"), "potential");
             return;
         }
     }
@@ -322,13 +372,13 @@ export class Player {
      */
     back() {
         const lengthOfCurrentStage = gameBoard[this.currentStage];
-        for (i = 0; i < 2; i++) {
+        for (let i = 0; i < 2; i++) {
             if (this.currentSpace < lengthOfCurrentStage) {
             this.sendToHost({
                 type: "MOVE",
                 player: this,
                 forward: false
-            });
+            }, this.host);
             this.currentSpace++;
             }
         }
@@ -336,7 +386,7 @@ export class Player {
     }
 
     /**
-     * Apply the given penaly to the player, unless the player can use a Strong Stimulus to negate it
+     * Apply the given penalty to the player, unless the player can use a Strong Stimulus to negate it
      * @param {ActionCard} penaltyCard - The penalty card affecting the player
      * @returns {boolean} True if the player was successfully affected, false otherwise
      */
@@ -368,20 +418,20 @@ export class Player {
             this.sendToPlayer(this.playerId, {
                 type: "KILL",
                 player: this
-            });
+            }, this.players);
             this.sendToHost({
                 type: "KILL",
                 player: this
-            });
+            }, this.host);
         } else {
             this.sendToPlayer(this.playerId, {
                 type: "DAMAGE",
                 player: this
-            });
+            }, this.players);
             this.sendToHost({
                 type: "DAMAGE",
                 player: this
-            });
+            }, this.host);
         }
     }
 
@@ -406,6 +456,8 @@ export class ActionCard {
         this.effectName = effectName;
         /** @type {string} */
         this.cardUrl = cardUrl;
+        /** @type {UUID} */
+        this.id = crypto.randomUUID();
     }
 }
 
@@ -427,5 +479,7 @@ export class PotentialCard {
         this.joker = joker;
         /** @type {string} */
         this.cardUrl= cardUrl;
+        /** @type {UUID} */
+        this.id = crypto.randomUUID();
     }
 }

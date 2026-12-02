@@ -1,9 +1,5 @@
 import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
 
-//TODO: Message types that still need to be implemented
-// 3. "WIN" - sent from server to a player and host to tell which player has won
-// 4. "LOSE" - sent from server to all losing players to tell them that they lost
-// 5. "GAME_END" sent to all clients to notify that the game is over and which player won
 
 // *** Messages sent from the server *** //
 
@@ -143,6 +139,14 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @property {player} player - The new player
  */
 
+//TODO: Implement in frontend
+/**
+ * Sent to all connected clients at game start so that they have all the names of the players
+ * @typedef {Object} PlayerNamesMsg
+ * @property {"PLAYER_NAMES"} type
+ * @property {(string)[]} playerNames - The names of all connected players
+ */
+
 // *** Messages sent from a player *** //
 
 /**
@@ -169,6 +173,9 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @typedef {Object} PlayCardsMsg
  * @property {"PLAY_CARDS"} type
  * @property {[]} cards - The cards the player wants to play
+ * @property {PotentialCard | null} jokerSelection - The chosen joker card, if one was played
+ * @property {any} jokerCardId - The Id of the joker card???
+ * @property {string | null} chosenOpponent - The name of the the opponent that is to be affected by a penalty card, if one has been played
  */
 
 /**
