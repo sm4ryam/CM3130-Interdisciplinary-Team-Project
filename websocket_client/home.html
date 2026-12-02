@@ -8,7 +8,7 @@
 </head>
 <body style="font-family: sans-serif;" >
     <!--FIRST SCREEN, INDICATES IF USER IS HOST OR PLAYER-->
-    <section id="main-menu" style="display: block;">
+    <section id="main-menu" style="display: none;">
         <div class="flex flex-col items-center min-h-screen" >
             <div class="flex flex-col items-center gap-5 pt-5">
                 <div><h1 class="text-5xl text-center">You're Getting on my Nerves!</h1></div>
@@ -159,7 +159,7 @@
         <button id="test-move" class="bg-green-500" onclick="resetToStart(players.keys().next().value)">reset</button>
     </section>
 
-    <section id="player-hand" style="display: none;">
+    <section id="player-hand" style="display: block;">
         <div class=" flex flex-col items-center min-h-screen" >
             <div class="w-full flex flex-col items-center">
                 <div class="flex flex-row items-center w-full pt-2 px-2">
@@ -244,7 +244,6 @@
             <div class="bg-green-500 flex flex-col items-center w-full py-2 gap-4 px-3" id="firstjokerpopup"style="display: none;">
                 <div class="w-full max-w-[700px] flex flex-row justify-end">
                     <button class="bg-blue-500 w-[30%] max-w-[200px] py-1" onclick="closejokerpopup()">CLOSE</button>
-
                 </div>
                 <p class="text-center text-lg sm:text-xl">You selected a joker card!</p>
                 <p class="text-center text-sm sm:text-lg">Would you like to use this card as its original purpose OR as a joker card?</p>
@@ -254,10 +253,6 @@
                 </div>
             </div>
             <div class="bg-green-500 flex flex-col items-center w-full gap-5 py-2 px-3" id="secondjokerpopup" style="display: none;">
-                <div id="jwhichoptions" class="flex flex-col justify-center items-center gap-2" style="display: none;">
-                    <label for="jwhich">Which card is the joker?</label>
-                    <select id="jwhich" class="py-2 px-2"></select>
-                </div>
                 <p class="text-center text-lg sm:text-xl">Please select the card you would like to replace your joker with</p>
                 <div class="flex flex-col w-full py-2  gap-10 justify-center items-center">
                     <div class="flex flex-col justify-center items-center gap-2">
@@ -278,9 +273,29 @@
         </div>
     </div>
 
+    <div id="penaltypopup" style="display: none;">
+        <div class="py-2 px-1 bg-black/50 flex flex-col items-center justify-center gap-2 h-full">
+            <div class="bg-green-500 flex flex-col items-center w-full gap-5 py-2 px-3">
+                <p class="text-center text-lg sm:text-xl">You selected a Penalty Card! Please select the player you would like to use it on</p>
+                <div class="flex flex-col w-full py-2  gap-10 justify-center items-center">
+                    <div class="flex flex-col justify-center items-center gap-2">
+                        <label for="penaltyplayer">Please select a player</label>
+                        <select name="penaltyplayer" id="penaltyplayer" class="py-2 px-2">
+                        </select>
+                    </div>
+                    <button class="bg-blue-500 w-[50%] max-w-[200px] py-1" onclick="onpenaltysubmit()">Submit</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
     <script>
         // Automatically connect using the IP address the phone used to load this page
         const ws = new WebSocket('ws://' + window.location.host);
+        const penaltyCardNames = ["alcohol","narrow_axon","demyelinated_axon","absolute_refractory","relative_refractory"];
+        let chosenOpponent = null;
+        let playerNames  = []
         let selectedCards = [];
         let jokerCardId = null;
         let jokerSelection = null;
@@ -432,27 +447,43 @@
         function playcardssend(){
             const jokers = selectedCards.filter(c => c.joker);
             if (jokers.length === 0) {
-                sendPlayCards();
+                continueAfterJoker();
                 return;
-            }
-            document.getElementById("jwhich").innerHTML = "";
-            jokers.forEach((j, i) => {
-                const option = document.createElement("option");
-                option.value = j.id;
-                option.textContent = `${j.name.replaceAll("_", " ")} (#${i + 1})`;
-                document.getElementById("jwhich").appendChild(option);
-            });
-
-            if (jokers.length > 1){
-                document.getElementById("jwhichoptions").style.display = "flex"
-            }else{
-                document.getElementById("jwhichoptions").style.display = "none"
             }
 
             document.getElementById("firstjokerpopup").style.display = "flex";
             document.getElementById("secondjokerpopup").style.display = "none";
             document.getElementById("jokercardpopup").style.display = "block";
         }
+        function continueAfterJoker() {
+            const hasPenaltyCard = selectedCards.some(card =>
+            penaltyCardNames.includes(card.name));
+            if (hasPenaltyCard) {
+                const penaltyplayerdropdown = document.getElementById("penaltyplayer");
+                penaltyplayerdropdown.innerHTML = "";
+
+                playerNames.filter(name => name !== document.getElementById("player-name").textContent).forEach(name => {
+                    const option = document.createElement("option");
+                    option.value = name;
+                    option.textContent = name;
+                    penaltyplayerdropdown.appendChild(option);
+                });
+
+                document.getElementById("penaltypopup").style.display = "flex";
+
+            } else {
+                sendPlayCards();
+            }
+        }
+
+        function onpenaltysubmit() {
+            chosenOpponent = document.getElementById("penaltyplayer").value;
+
+            document.getElementById("penaltypopup").style.display = "none";
+
+            sendPlayCards();
+        }
+
         function showsecondjokerpage() {
             document.getElementById("firstjokerpopup").style.display = "none";
             document.getElementById("secondjokerpopup").style.display = "flex";
@@ -464,18 +495,18 @@
             jokerCardId = null;
             jokerSelection = null;
             closejokerpopup();
-            sendPlayCards();
+            continueAfterJoker();
         }
         function onjokersubmit() {
-            jokerCardId = document.getElementById("jwhich").value;
+            jokerCardId = selectedCards.find(card => card.joker)?.name;
             jokerSelection = document.getElementById("jcard").value;
             closejokerpopup();
-            sendPlayCards();
+            continueAfterJoker();
         }
         function sendPlayCards() {
             removeCards(potentialH)
             removeCards(actionH)
-            ws.send(JSON.stringify({type: "PLAY_CARDS",cards: selectedCards, jokerSelection: jokerSelection,jokerCardId: jokerCardId}));
+            ws.send(JSON.stringify({type: "PLAY_CARDS",cards: selectedCards, jokerSelection: jokerSelection,jokerCardId: jokerCardId, chosenOpponent:chosenOpponent}));
             initializeVariables()
         }
 
@@ -601,6 +632,8 @@
                 document.getElementById("message-cards").innerHTML="Oops! This combination of cards is incompatible! Try again!"
             }else if(message.type === "CARDS_PLAYED"){
                 document.getElementById("message-cards").innerHTML="Successfully played cards! Check your progress on the board!"
+            }else if(message.type === "PLAYER_NAMES"){
+                playerNames = message.playerNames
             }
         }
 
