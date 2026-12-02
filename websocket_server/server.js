@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import crypto from "crypto";
 import { Player, actionCards, potentialCards, actionCardsDiscard, potentialCardsDiscard, ActionCard, PotentialCard } from './classes.js';
 import { ActionCardDefinitions, PotentialCardDefinitions, ValidStageCombinations, ValidStagePenalites } from './card_and_effect_definitions.js';
-import os from "node:os";
+import os, { type } from "node:os";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -340,6 +340,11 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-hand"
       }, connectedPlayers);
+      const playerNames = [...players.values()].map(player => player.name);
+      sendToAll({
+        type: "PLAYER_NAMES",
+        playerNames: playerNames
+      }, hostId, connectedPlayers);
       startGame();
     } else if (message.type === "PLAYER_HAND_READY") {
 
