@@ -175,7 +175,7 @@ import { ActionCard, Player, PotentialCard } from "../websocket_server/classes";
  * @property {[]} cards - The cards the player wants to play
  * @property {PotentialCard | null} jokerSelection - The chosen joker card, if one was played
  * @property {any} jokerCardId - The Id of the joker card???
- * @property {string | null} choseOpponent - The name of the the opponent that is to be affected by a penalty card, if one has been played
+ * @property {string | null} chosenOpponent - The name of the the opponent that is to be affected by a penalty card, if one has been played
  */
 
 /**
