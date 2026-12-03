@@ -44,7 +44,7 @@ export const ValidStagePenalites = {
     3: ["absolute_refractory"],
     4: ["relative_refractory"],
     5: [],
-    6: ["narrow_axon", "demyelinated"],
+    6: ["narrow_axon", "demyelinated_axon"],
     7: []
 };
 
