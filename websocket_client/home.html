@@ -599,15 +599,15 @@
             else if (message.type === "DAMAGE"){
                 showDamage()
             }else if (message.type === "TURN_SKIPPED"){
-                document.getElementById("message-cards").innerHTML="Your turn as been skipped!"
+                document.getElementById("message-cards").innerHTML="Your turn has been skipped!"
             }else if (message.type === "END_TURN"){
                 document.getElementById("card-div").classList.add("hidden")
                 document.getElementById("play-discard-buttons").classList.add("hidden")
                 document.getElementById("player-status-text").innerHTML="PLEASE WAIT FOR YOUR TURN"
             }else if(message.type === "FAILED_TO_PLAY"){
-                document.getElementById("message-cards").innerHTML="Oops! This combination of cards is incompatible! Try again!"
+                document.getElementById("message-cards").innerHTML="Oops! This card play is incompatible! Try again!"
             }else if(message.type === "CARDS_PLAYED"){
-                document.getElementById("message-cards").innerHTML="Successfully played cards! Check your progress on the board!"
+                document.getElementById("message-cards").innerHTML="Successfully played cards!"
             }else if (message.type ==="PLAYER_NAMES"){
                 playerNames = message.playerNames;
             }
