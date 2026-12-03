@@ -2,7 +2,7 @@
 You're getting on my nerves
 
 ## Before Starting the Server:
-Make sure to have node.js installed, if not installed [Install here](https://nodejs.org/en ()
+Make sure to have node.js installed, if not installed [Install here](https://nodejs.org/en)
 
 
 ## Starting the server
