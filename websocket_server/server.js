@@ -340,7 +340,7 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-hand"
       }, connectedPlayers);
-      const playerNames = [...players.values()].map(player => player.name);
+      const playerNames = [...connectedPlayers.values()].map(player => player.name);
       sendToAll({
         type: "PLAYER_NAMES",
         playerNames: playerNames
