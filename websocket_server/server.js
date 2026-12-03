@@ -310,6 +310,7 @@ wss.on("connection", (ws) => {
 
     } else if (message.type === "NAME_CHOICE") {
       const player = connectedPlayers.get(ws.id);
+      if (player.name) return;
       player.name = message.name;
       console.log(`Client ${ws.id} has chosen the name: ${message.name}`);
 
@@ -340,7 +341,7 @@ wss.on("connection", (ws) => {
         type: "SHOW_SCREEN",
         screen: "player-hand"
       }, connectedPlayers);
-      const playerNames = [...players.values()].map(player => player.name);
+      const playerNames = [...connectedPlayers.values()].map(player => player.name);
       sendToAll({
         type: "PLAYER_NAMES",
         playerNames: playerNames
