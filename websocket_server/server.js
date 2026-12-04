@@ -459,6 +459,7 @@ const PORT = process.env.PORT || 8080;
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on port ${PORT}`);
   console.log(`Open this URL on your phone's browser: http://${getIPv4()}:8080`);
+  });
 
 /* ws.on("message", (message) => {
     // Convert Buffer to string
