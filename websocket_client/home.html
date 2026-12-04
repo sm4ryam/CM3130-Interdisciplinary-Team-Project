@@ -323,7 +323,8 @@
 
     <script>
         // Automatically connect using the IP address the phone used to load this page
-        const ws = new WebSocket('ws://' + window.location.host);
+        const protocol = window.location.protocol === "https:" ? "wss://" : "ws://";
+        const ws = new WebSocket(protocol + window.location.host);
         const penaltyCardNames = ["alcohol","narrow_axon","demyelinated_axon","absolute_refractory","relative_refractory"];
         let chosenOpponent = null;
         let playerNames  = []
