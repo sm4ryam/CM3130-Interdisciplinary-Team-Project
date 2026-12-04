@@ -11,3 +11,6 @@ Make sure to have node.js installed, if not installed [Install here](https://nod
 4. Press enter, then type: node server.js
 6. Press enter again and the server should start
 7. In the terminal you can see the URL to type in on your other devices to connect to the server
+
+## Restarting the server
+In the same terminal window on a new line, press Ctrl + C to restart the server
